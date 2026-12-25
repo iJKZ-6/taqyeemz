@@ -30,3 +30,5 @@
 @media (min-width:900px){.grs,.grs.fr,.grs.bd{grid-template-columns:repeat(5,1fr)}.grs.bg{grid-template-columns:repeat(3,1fr)}.pc2{min-height:220px;padding:28px 32px!important}}
 @media (prefers-reduced-motion:reduce){.shn,.spk,.eyg,.av::before{animation:none!important}}
 .pl_ .wn,.nmr.pl_>span{background:#000a;border-radius:10px;padding:3px 10px;line-height:1.3}.gt_b .seg .on{background:#e0252f;color:#fff;border-color:#ffc83a}
+.f-wood{background:repeating-conic-gradient(#a8794a 0 30deg,#8a5f38 30deg 60deg)}.f-iron{background:repeating-conic-gradient(#8a909a 0 40deg,#5d636e 40deg 45deg)}
+.gh{margin-top:6px;font-size:20px}body.ax .gh{color:#ffd95a}

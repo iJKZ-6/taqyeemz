@@ -102,7 +102,11 @@ async function enterSite(){if(LINKED)return;
   N.on('ashz',v=>{XP.clear();Object.values(v||{}).forEach(x=>x&&x.n&&XP.set(x.n,x));xsave();soft()});
   N.on('invites/'+N.uid,v=>{if(!v)return;const l=Object.entries(v).sort((a,b)=>b[1].at-a[1].at)[0];if(Object.keys(v).length)Object.keys(v).forEach(k=>N.quiet('set','invites/'+N.uid+'/'+k,null));if(Date.now()-l[1].at<6e5&&l[1].c!==RM.code()){INV=l[1];invDraw();sfx('gold')}});
   N.conn(on=>{CONN=on;if(on){N.bye('presence/'+N.uid,{on:false,at:N.TS}).catch(()=>{});N.quiet('set','presence/'+N.uid,{on:true,at:N.TS,rm:RM.code()||null})}RM.conn(on);chrome()});
+  if(N.owner)backup();
   RM.resume()}
+// the owner's visit keeps one dated copy of everybody's points, for the last 14 days
+async function backup(){try{const d=new Date().toLocaleDateString('en-CA'),b=await N.get('backup')||{};if(b[d])return;const [a,p,u]=await Promise.all(['ashz','pro','users'].map(x=>N.get(x)));if(!u)return;
+  await N.set('backup/'+d,{at:N.TS,data:JSON.stringify({ashz:a,pro:p,users:u})});for(const k of Object.keys(b).sort().slice(0,-13))await N.set('backup/'+k,null)}catch(e){}}
 const RMSAVED=()=>{try{return localStorage.getItem(KEY+'-room')||/^#room-/.test(location.hash)}catch(e){return false}};
 let READY=false;N.onstate=()=>{if(N.state==='ok'&&READY)enterSite();else if(!LINKED)gate();else if(N.state==='out')location.reload()};
 gate();
