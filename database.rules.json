@@ -1,0 +1,107 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "config": {
+      "owner": { ".read": "auth != null", ".write": "auth != null && !data.exists()", ".validate": "newData.val() === auth.uid" },
+      "invite": {
+        ".read": "auth != null && root.child('config/owner').val() === auth.uid",
+        ".write": "auth != null && root.child('config/owner').val() === auth.uid",
+        ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 24"
+      }
+    },
+    "members": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !data.exists()",
+        ".validate": "newData.isString() && root.child('config/invite').exists() && newData.val() === root.child('config/invite').val()"
+      }
+    },
+    "names": {
+      "$k": {
+        ".read": "auth != null",
+        ".write": "auth != null && !data.exists() && root.child('members').child(auth.uid).exists() && !root.child('users').child(auth.uid).exists()",
+        ".validate": "newData.val() === auth.uid && $k.length >= 2 && $k.length <= 16"
+      }
+    },
+    "users": {
+      ".read": "auth != null && root.child('users').child(auth.uid).exists()",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['n','k','at']) && root.child('names').child(newData.child('k').val()).val() === auth.uid",
+        "n": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 16" },
+        "k": { ".validate": "newData.isString()" },
+        "at": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+    "ashz": {
+      ".read": "auth != null && root.child('users').child(auth.uid).exists()",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && root.child('users').child(auth.uid).exists() && newData.exists()",
+        ".validate": "newData.child('n').val() === root.child('users').child(auth.uid).child('n').val() && newData.child('best').isNumber() && newData.child('best').val() >= 0 && newData.child('best').val() <= 30 && newData.child('runs').isNumber() && newData.child('wins').isNumber() && newData.child('sw').isNumber() && newData.child('wins').val() <= (data.child('wins').exists() ? data.child('wins').val() : 0) + 1 && newData.child('sw').val() <= (data.child('sw').exists() ? data.child('sw').val() : 0) + 1"
+      }
+    },
+    "me": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && root.child('users').child(auth.uid).exists()"
+      }
+    },
+    "presence": {
+      ".read": "auth != null && root.child('users').child(auth.uid).exists()",
+      "$uid": { ".write": "auth != null && auth.uid === $uid && root.child('users').child(auth.uid).exists()" }
+    },
+    "invites": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".write": "auth != null && root.child('users').child(auth.uid).exists() && (auth.uid === $from || auth.uid === $to && !newData.exists())"
+        }
+      }
+    },
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && root.child('users').child(auth.uid).exists()",
+        ".write": "auth != null && root.child('users').child(auth.uid).exists() && (!data.exists() && newData.child('host').val() === auth.uid || data.child('host').val() === auth.uid)",
+        ".validate": "$code.length === 4",
+        "host": {
+          ".write": "auth != null && data.exists() && newData.val() === auth.uid && root.child('rooms').child($code).child('mem').child(auth.uid).exists() && root.child('rooms').child($code).child('mem').child(data.val()).child('on').val() !== true"
+        },
+        "mem": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('users').child(auth.uid).exists() && root.child('rooms').child($code).child('host').exists() && !root.child('rooms').child($code).child('ban').child(auth.uid).exists()"
+          }
+        },
+        "done": { "$uid": { ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('mem').child(auth.uid).exists()" } },
+        "pick": { ".write": "auth != null && root.child('rooms').child($code).child('picker').val() === auth.uid" },
+        "vote": { "$i": { "$uid": { ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('mem').child(auth.uid).exists()" } } },
+        "rate": { "$i": { "$uid": { ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('mem').child(auth.uid).exists()" } } }
+      }
+    },
+    "guess": {
+      "$code": {
+        ".write": "auth != null && !newData.exists() && root.child('rooms').child($code).child('host').val() === auth.uid",
+        "$q": {
+          ".read": "auth != null && root.child('rooms').child($code).child('open').child($q).val() === true && root.child('rooms').child($code).child('mem').child(auth.uid).exists()",
+          "$uid": {
+            ".read": "auth != null && (auth.uid === $uid || root.child('spy').child($code).child($q).child(auth.uid).val() === $uid)",
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms').child($code).child('mem').child(auth.uid).exists() && root.child('rooms').child($code).child('open').child($q).val() !== true"
+          }
+        }
+      }
+    },
+    "spy": {
+      "$code": {
+        ".write": "auth != null && !newData.exists() && root.child('rooms').child($code).child('host').val() === auth.uid",
+        "$q": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms').child($code).child('mem').child(auth.uid).exists() && !root.child('guess').child($code).child($q).child(auth.uid).exists()"
+          }
+        }
+      }
+    }
+  }
+}
