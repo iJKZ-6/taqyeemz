@@ -43,6 +43,32 @@
         ".validate": "newData.child('n').val() === root.child('users').child(auth.uid).child('n').val() && newData.child('best').isNumber() && newData.child('best').val() >= 0 && newData.child('best').val() <= 30 && newData.child('runs').isNumber() && newData.child('wins').isNumber() && newData.child('sw').isNumber() && newData.child('wins').val() <= (data.child('wins').exists() ? data.child('wins').val() : 0) + 1 && newData.child('sw').val() <= (data.child('sw').exists() ? data.child('sw').val() : 0) + 1"
       }
     },
+    "pro": {
+      ".read": "auth != null && root.child('users').child(auth.uid).exists()",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && root.child('users').child(auth.uid).exists()",
+        "nr": { ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() <= 1000000" },
+        "sr": { ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() <= 1000000" },
+        "nb": { ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() <= 30" },
+        "sb": { ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() <= 30" },
+        "g": { ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() <= 1000000" },
+        "w": { ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() <= 1000000" },
+        "x": { ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() <= 1000000" },
+        "bg": { ".validate": "(newData.val() === 'ember' && newData.parent().child('nb').val() >= 10) || (newData.val() === 'army' && newData.parent().child('nb').val() >= 15) || (newData.val() === 'night' && newData.parent().child('nb').val() >= 20) || (newData.val() === 'eyes' && newData.parent().child('nb').val() >= 25) || (newData.val() === 'steel' && root.child('ashz').child($uid).child('sw').val() >= 1) || (newData.val() === 'ashz' && root.child('ashz').child($uid).child('wins').val() >= 1) || (newData.val() === 'legend' && root.child('ashz').child($uid).child('wins').val() >= 3) || (newData.val() === 'neon' && newData.parent().child('w').val() >= 3) || (newData.val() === 'gold' && newData.parent().child('w').val() >= 10) || (newData.val() === 'aim' && newData.parent().child('x').val() >= 15) || (newData.val() === 'space' && newData.parent().child('g').val() >= 30)" },
+        "fr": { ".validate": "(newData.val() === 'bronze' && newData.parent().child('nb').val() >= 5) || (newData.val() === 'silver' && newData.parent().child('nb').val() >= 15) || (newData.val() === 'fire' && newData.parent().child('nb').val() >= 25) || (newData.val() === 'king' && newData.parent().child('w').val() >= 5) || (newData.val() === 'ashz' && root.child('ashz').child($uid).child('wins').val() >= 1)" },
+        "b1": { ".validate": "(newData.val() === 'gate' && root.child('ashz').child($uid).child('best').val() >= 10) || (newData.val() === 'army' && root.child('ashz').child($uid).child('best').val() >= 20) || (newData.val() === 'eye' && root.child('ashz').child($uid).child('best').val() >= 25) || (newData.val() === 'sword' && (root.child('ashz').child($uid).child('wins').val() >= 1 || root.child('ashz').child($uid).child('sw').val() >= 1)) || (newData.val() === 'crown' && root.child('ashz').child($uid).child('wins').val() >= 1) || (newData.val() === 'win' && newData.parent().child('w').val() >= 1) || (newData.val() === 'king' && newData.parent().child('w').val() >= 10) || (newData.val() === 'aim' && newData.parent().child('x').val() >= 10) || (newData.val() === 'vet' && newData.parent().child('g').val() >= 20)" },
+        "b2": { ".validate": "(newData.val() === 'gate' && root.child('ashz').child($uid).child('best').val() >= 10) || (newData.val() === 'army' && root.child('ashz').child($uid).child('best').val() >= 20) || (newData.val() === 'eye' && root.child('ashz').child($uid).child('best').val() >= 25) || (newData.val() === 'sword' && (root.child('ashz').child($uid).child('wins').val() >= 1 || root.child('ashz').child($uid).child('sw').val() >= 1)) || (newData.val() === 'crown' && root.child('ashz').child($uid).child('wins').val() >= 1) || (newData.val() === 'win' && newData.parent().child('w').val() >= 1) || (newData.val() === 'king' && newData.parent().child('w').val() >= 10) || (newData.val() === 'aim' && newData.parent().child('x').val() >= 10) || (newData.val() === 'vet' && newData.parent().child('g').val() >= 20)" },
+        "b3": { ".validate": "(newData.val() === 'gate' && root.child('ashz').child($uid).child('best').val() >= 10) || (newData.val() === 'army' && root.child('ashz').child($uid).child('best').val() >= 20) || (newData.val() === 'eye' && root.child('ashz').child($uid).child('best').val() >= 25) || (newData.val() === 'sword' && (root.child('ashz').child($uid).child('wins').val() >= 1 || root.child('ashz').child($uid).child('sw').val() >= 1)) || (newData.val() === 'crown' && root.child('ashz').child($uid).child('wins').val() >= 1) || (newData.val() === 'win' && newData.parent().child('w').val() >= 1) || (newData.val() === 'king' && newData.parent().child('w').val() >= 10) || (newData.val() === 'aim' && newData.parent().child('x').val() >= 10) || (newData.val() === 'vet' && newData.parent().child('g').val() >= 20)" },
+        "$other": { ".validate": false }
+      }
+    },
+    "avatars": {
+      ".read": "auth != null && root.child('users').child(auth.uid).exists()",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && root.child('users').child(auth.uid).exists()",
+        ".validate": "newData.isString() && newData.val().length < 40000 && newData.val().matches(/^data:image\\/jpeg;base64,[A-Za-z0-9+\\/=]+$/)"
+      }
+    },
     "me": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
