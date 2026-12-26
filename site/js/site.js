@@ -7,7 +7,7 @@ const NI={home:'M4 15L16 5l12 10M7 13v14h18V13M13 27v-8h6v8',rooms:'M11 14a4 4 0
 const NV=()=>[RM.on()?['rooms','الروم']:['home','الرئيسية'],...(RM.on()?[]:[['rooms','الرومات']]),['hall','السجل التاريخي'],['log','سجل الشلة'],['prof','حسابي']];
 const PLAY=['cat','intro','pass','mods','modc','guess','talk','reveal','events','board','final','card','rcat','rwait','rtalk','rwatch','dira','ax','axs','axl'];
 const HOST=['reveal','nextk','toboard','round','start','again','swap','tkq','tknext','tkrand','tkback'];
-function chrome(){const s=S.scr,b=document.body,play=PLAY.includes(s)||RM.on()&&['tg','rdisc','disc'].includes(s);b.classList.toggle('play',play);b.classList.toggle('site',!play);b.classList.toggle('dira',s==='dira');if(s!=='dira'){const e=document.getElementById('dbn');if(e)e.hidden=true}
+function chrome(){const s=S.scr,b=document.body,play=PLAY.includes(s)||RM.on()&&['tg','rdisc','disc'].includes(s);b.classList.toggle('play',play);b.classList.toggle('site',!play);b.classList.toggle('dira',s==='dira');if(s==='home')NW.show();else NW.out();if(s!=='dira'){const e=document.getElementById('dbn');if(e)e.hidden=true}
   const cur={room:'rooms',rdisc:'rooms',setup:'home',tsetup:'home',disc:'home',tg:'home',axin:'home'}[s]||s,nav=document.getElementById('nav');
   nav.hidden=play;if(!play)nav.innerHTML=`<div class="brand">تقييمز</div>${NV().map(([k,n])=>`<button data-a="nav" data-v="${k}" ${cur===k?'aria-current="page"':''}><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="${NI[k]}"/></svg><span>${n}</span></button>`).join('')}<div class="nv"><b>${online().length}</b> متصل الحين</div>`;
   if(RM.on()){const h=RM.host();if(!h&&['reveal','events','board','talk','rtalk','final','intro','tg'].includes(s)){app.querySelectorAll('[data-a]').forEach(x=>HOST.includes(x.dataset.a)&&!x.closest('.row.sp:first-child .sq')&&x.remove());
@@ -33,7 +33,7 @@ home(){const on=online(),c=champs()[0],l=lead();return `<div class="hero">${scen
 <button class="lgb gold_" data-a="nav" data-v="hall"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="${NI.hall}"/></svg><span><b>السجل التاريخي</b><small>${c?`الأول: ${esc(c.n)}، هزم Ashz ${timesT(c.wins)}`:'محد هزم Ashz للحين. الكرسي فاضي.'}</small></span></button>
 <button class="lgb" data-a="nav" data-v="log"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="${NI.log}"/></svg><span><b>سجل الشلة</b><small>${l?'المتصدر: '+esc(l.n):'ما فيه قيمات للحين'}</small></span></button></section>
 <section class="hml"><h2>العبوا على جهاز واحد</h2><div class="modes">${MD.map(([k,n,d,c,b,f,art])=>`<button ${k?`data-a="mode" data-v="${k}"`:'disabled'} class="${k?'':'soon'}" style="background:${b};color:${f}"><svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid ${k==='axin'?'slice':'meet'}" aria-hidden="true">${art.replace('@BOSS@',`<g transform="translate(108 208) scale(.98)">${boss()}</g>`)}</svg><span><b>${n}</b>${k?`<small>${d}</small><em>${c}</em>`:'<em>قريباً</em>'}</span></button>`).join('')}</div></section></div>
-<p class="small ft">${DATA.length} لعبة، شفت منها ${S.used.length}. التقييمات من ميتاكريتك وممكن تتغير بنقطة أو نقطتين، والرسومات خاصة باللعبة.</p>`},
+<p class="small ft">${DATA.length} لعبة، شفت منها ${S.used.length}. التقييمات من ميتاكريتك وممكن تتغير بنقطة أو نقطتين، والرسومات خاصة باللعبة.</p><button class="nwo" data-a="news">آخر التحديثات</button>`},
 hall(){const C=champs(),t=C[0],sh=[...XP.values()].filter(x=>x.sw>0).sort((a,b)=>b.sw-a.sw||b.best-a.best),P=Object.values(USERS).map(u=>({n:u.n,...all_(u.n)})),B=P.filter(x=>x.nr>0&&!x.wins).sort((a,b)=>b.nb-a.nb||a.nr-b.nr),O=P.filter(x=>x.runs>0).sort((a,b)=>b.best-a.best||a.runs-b.runs),W=P.filter(x=>x.g>0).sort((a,b)=>b.w-a.w||b.x-a.x||a.g-b.g),T=P.filter(x=>x.runs||x.nr||x.sr).map(x=>({...x,old:Math.max(0,x.runs-x.nr-x.sr)})).sort((a,b)=>b.nr-a.nr||b.runs-a.runs),sum=k=>T.reduce((a,x)=>a+x[k],0);
 return `<div class="hh"><h1 class="pt_">السجل التاريخي</h1><p>كل من هزم Ashz، وكم مرة هزمه. هذا السجل ما يتصفّر.</p></div>
 <div class="champ ${t?'':'none'}"><svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0h360v260H0z" fill="#2a0a12"/><path d="M180 260L20 0h110zM180 260L230 0h110z" fill="#5a1019"/><g transform="translate(180 268) scale(1.18)" opacity="${t?.5:1}">${boss(t?{crown:1}:{})}</g></svg>
@@ -95,7 +95,7 @@ async function enterSite(){if(LINKED)return;
   LINKED=true;RM.wire();S=fresh();S.names=[N.me.n,''];
   load(old&&old.names?old:S);
   if(me&&me.seen){const s=js(me.seen);if(Array.isArray(s))S.used=[...new Set([...S.used,...s])]}
-  if(me&&me.zero)S.zero=me.zero;
+  if(me&&me.zero)S.zero=me.zero;NW.init(me&&me.news);
   const uids=()=>{UID.clear();Object.entries(USERS).forEach(([id,u])=>UID.set(u.n,id))};uids();
   if(N.owner)N.get('config/invite').then(v=>INVC=v||'').catch(()=>{});
   N.on('users',v=>{USERS=v||{};uids();soft()});
