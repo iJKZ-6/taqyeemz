@@ -28,4 +28,16 @@ with sync_playwright() as p:
     step("DR.end(F1);P1()",'die',[500,1250,2300]);g.wait_for_timeout(2500);g.screenshot(path='shots/m_res.png');print('victim',g.evaluate("F1.res"))
     step("DR.end(F1);P1()",'cat',[900]);g.wait_for_timeout(2500);print('cat',g.evaluate("F1.ord.filter(u=>DR.has(F1.pl[u],'cat')).length"))
     step("F1.pl.u1.ex=1;F1.ph='n1';F1.s++;F1.in={u1:{v:F1.ord.find(u=>u!=='u1'&&F1.pl[u].al)}};P1()",'n1g',[300])
+    g.wait_for_timeout(300)
+    SET="F1.q=[];F1.nx=null;F1.win='';F1.pur=0;F1.ord.forEach(u=>{const p=F1.pl[u];p.al=1;p.ex=0;p.red=[];p.tr=['s','s','s','s'].map(t=>({t,r:0}))});F1.pl.z7.tr[0].t='k';F1.pl.z7.ex=1;F1.pl.z6.tr[0].t='k';F1.pl.z6.ex=1;F1.turn='u1';F1.did=1;F1.ph='play';F1.s++;"
+    H="F1.pk={by:'u1',tg:'z1',w:'acc'};F1.ph='pick';F1.s++;DR.act(F1,'u1',{s:F1.s,i:0});P1()"
+    step(SET+"F1.pl.z1.tr[0].t='x';F1.pl.z1.tr[1].t='s';"+H,'trap',[2400]);g.wait_for_timeout(5500)
+    step(SET+"F1.pl.z1.tr[0].t='p';"+H,'pow',[2400]);g.wait_for_timeout(2500);g.screenshot(path='shots/m_pow2.png')
+    step(SET+"F1.pl.z1.tr[0].t='c';F1.pl.z1.tr[0].r=1;F1.pl.z2.tr[0].t='r';F1.pk={by:'u1',tg:'z2',w:'acc'};F1.ph='pick';F1.s++;DR.act(F1,'u1',{s:F1.s,i:0});P1()",'rj',[2400,4600]);g.wait_for_timeout(1500)
+    step(SET+"F1.pl.u1.tr[0].t='h';F1.pl.z3.tr[0].r=1;F1.pl.z4.tr[1].r=1;F1.pk={by:'z1',tg:'u1',w:'acc'};F1.turn='z1';F1.ph='pick';F1.s++;DR.act(F1,'z1',{s:F1.s,i:0});P1()",'heal',[5200])
+    step(SET+"F1.pl.u1.ex=1;F1.kn={u1:['z7','z6']};F1.ph='n1';F1.s++;P1()",'n1v',[300]);print('victims',g.evaluate("[...document.querySelectorAll('.nb')].map(e=>e.dataset.v).join()"))
+    step(SET+"F1.pl.u1.ex=1;F1.kn={u1:['z7','z6']};F1.ph='play';F1.s++;P1()",'mate',[300])
+    step(SET+"F1.pl.u1.tr=['s','x','h','s'].map(t=>({t,r:0}));F1.ph='ready';F1.s++;P1()",'rd',[200]);g.click('.rdt');g.wait_for_timeout(1000);g.screenshot(path='shots/m_rd2.png')
+    g.evaluate("U0=0;A.dbook();A.dtab('cards')");g.wait_for_timeout(200);g.screenshot(path='shots/m_bk.png')
+    print('undefined on screen:',g.evaluate("document.body.innerText.includes('undefined')"))
     print('layers left',g.evaluate("[document.querySelectorAll('.fly,.ftg').length,!!document.getElementById('dbn')]"),ERR)

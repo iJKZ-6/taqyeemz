@@ -30,7 +30,8 @@ with sync_playwright() as p:
     A.evaluate(fast);seen=set();n=0;ov=set();taken=False
     def shot(k,g):
         if k not in seen: seen.add(k);g.wait_for_timeout(120);g.screenshot(path=f'shots/d_{k}.png')
-    while n<900:
+    import time;T0=time.time()
+    while n<900 and time.time()-T0<430:
         n+=1;w=W(P[0])
         if w['win']: break
         if n%9==0:
@@ -54,6 +55,8 @@ with sync_playwright() as p:
                 elif ph=='n2':
                     if g.locator('[data-a=dn2]').count():
                         shot('n2',g);g.locator('[data-a=dn2]').first.click(timeout=1500)
+                elif ph=='heal':
+                    if g.locator('[data-a=dheal]').count(): shot('heal',g);g.locator('[data-a=dheal]').first.click(timeout=1500)
                 elif ph=='pick' and x['pk']['by']==g.evaluate('N.uid'):
                     shot('pick',g);g.locator('[data-a=dpick]').first.click(timeout=1500)
                 elif ph=='play' and x['turn']==g.evaluate('N.uid'):

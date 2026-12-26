@@ -83,3 +83,12 @@ body.dira #deco{display:none}body.dira #app{max-width:560px;padding:0;gap:0;min-
 @keyframes sh1{25%{transform:translate(58px,-16px) rotate(9deg)}60%{transform:translate(-116px,8px) rotate(-7deg)}}@keyframes sh2{30%{transform:translate(-58px,14px) rotate(-9deg)}65%{transform:translate(58px,-12px) rotate(8deg)}}@keyframes sh3{30%{transform:translate(116px,10px) rotate(6deg)}65%{transform:translate(-58px,-14px) rotate(-8deg)}}@keyframes shv{to{opacity:0;transform:scale(.4)}}@keyframes sho{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.shw .shf{display:none}.flp.one{transform:rotateY(180deg)}}.bx .ab .rk{background:#a5231f;color:#fff;font:400 20px/1.200 Lalezar,sans-serif;flex:2 1 40%}
 #dbn.b-storm>div>.di{animation:spn 1s linear infinite}@keyframes spn{50%{transform:rotate(14deg) scaleX(.8)}}
+
+/* trial cards with a power */
+.t-p{background:#7440d6}.t-x{background:#cf6a17}.t-h{background:#128f93}.t-r{background:#9a7612}.tr .t-p::after{content:"ق"}.tr .t-x::after{content:"ف"}.tr .t-h::after{content:"ع"}.tr .t-r::after{content:"ر"}
+.tc .di{font-size:20px}.tc:has(.di){grid-auto-flow:row;gap:2px;align-content:center;text-align:center}.rdt .tc b{font-size:13px;line-height:1.100}.tc.big .di{font-size:46px}.tc.big:has(.di) b{font-size:27px;line-height:1.100}
+#dbn.q-p::after{background:radial-gradient(circle at 50% 50%,#8f5cf0aa,transparent 64%)}#dbn.q-x::after{background:radial-gradient(circle at 50% 50%,#f08a2caa,transparent 64%)}#dbn.q-h::after{background:radial-gradient(circle at 50% 50%,#19b8bc99,transparent 62%)}#dbn.q-r::after{background:radial-gradient(circle at 50% 50%,#e0b43a99,transparent 62%)}
+#dbn.q-p .rv{color:#c3a4ff}#dbn.q-x .rv{color:#ffb066}#dbn.q-h .rv{color:#7fe6e8}#dbn.q-r .rv{color:#ffdf7a}#dbn .rvd{font-style:normal;font-weight:700;font-size:19px;animation:rvi .3s 1.900s both}
+.g-mate{background:#d92f2f}.spx{display:grid;gap:7px;width:100%;text-align:start;font-size:15px;line-height:1.400}.spx p{display:flex;gap:10px;align-items:center}.spx .tc,.ln .tc.bk3{width:46px;height:64px;border-radius:9px;border-width:2px;flex:none}.spx .tc b,.ln .tc.bk3 b{font-size:12px}
+.tc.xl2{width:62px;height:88px;border-radius:11px;border-width:2px}.tc.xl2 b{font-size:17px}.bx .ng{width:100%}.bx .nb small{color:#d7cbe8}.bx .nb{color:#fbeed2}
+#dbn .tc .di{color:#fff}.rdy>.ab{position:sticky;bottom:-20px;background:#f6e9cf;padding:8px 0 14px;z-index:2}.rdy>.cn_{margin-top:-8px}
