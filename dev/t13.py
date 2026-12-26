@@ -20,6 +20,7 @@ with sync_playwright() as p:
     for g in P: g.wait_for_selector('.avw')
     A.wait_for_timeout(500);A.screenshot(path='shots/a_toss.png');print('public while closed',A.evaluate("Object.keys(AU.W).join()"),'early press',[g.locator('[data-a=ago]').count() for g in P]);A.wait_for_timeout(2600);[g.screenshot(path=f'shots/a_w{i}.png') for i,g in enumerate(P)];print('who can open',[g.locator('[data-a=ago]').count() for g in P],A.evaluate("AU.W.turn"))
     h=A if A.evaluate("AU.W.turn")=='u1' else B;h.click('[data-a=ago]');[g.wait_for_function("AU.W.ph==='ask'") for g in P];A.wait_for_timeout(500);[g.screenshot(path=f'shots/a_g{i}.png') for i,g in enumerate(P)];print('all closed',C.evaluate("[AU.W.sl.length,AU.W.sl.filter(x=>x.o).length,AU.W.gs]"),'no clock',C.locator('.ack').count())
+    print('season locked',[g.locator('.lck').count() for g in P],'tap says no',h.evaluate("(()=>{const b=document.querySelector('.lck'),s=AU.W.s;b.click();return[b.tagName,AU.W.s===s,document.body.innerText.includes('الموسم آخر خانة')]})()"));h.wait_for_timeout(300);h.screenshot(path='shots/a_lock.png')
     print('leak to others',[g.evaluate("(()=>{const x=AU.W.sl[AU.W.tg];return 'v' in x})()") for g in P],'watcher has buttons',C.locator('.asl.my,.avw .go').count())
     n=0;rev=0;ans=0
     while n<160 and A.evaluate("AU.W.ph")!='over':
