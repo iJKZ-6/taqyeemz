@@ -16,8 +16,8 @@ with sync_playwright() as p:
         if x=='over': break
         if x in('n1','nc','dawn') and x not in shots: shots.add(x);A.wait_for_timeout(100);A.screenshot(path=f'shots/f_{x}.png')
         if A.locator('[data-a=dnx]:not(:disabled)').count(): A.locator('[data-a=dnx]').first.click()
-        B.evaluate("""()=>{const W=DU.W,M=DU.M;if(!W||!M||W.win||!W.pl[N.uid].al)return;const F0=DU.F;const w=['dawn','n1'].includes(W.ph)?M.ex:W.ph==='nc'?M.c:['ready','swap','res'].includes(W.ph)||W.ph==='n2'||W.ph==='play'&&W.turn===N.uid||W.ph==='pick'&&W.pk.by===N.uid;if(!w||M.in)return;
-          const L=DR.live(W).filter(u=>u!==N.uid);if(['dawn','n1','nc'].includes(W.ph)){A.dnv(L[0]);A.dnok()}else if(['ready','swap','res'].includes(W.ph))A.dok();else if(W.ph==='n2')A.dn2('-1');else if(W.ph==='pick')A.dpick(W.pl[W.pk.tg].tr.indexOf(0));else W.did?A.dend():A.ddraw()}""")
+        B.evaluate("""()=>{const W=DU.W,M=DU.M;if(!W||!M||W.win||!W.pl[N.uid].al)return;const F0=DU.F;const w=['dawn','n1'].includes(W.ph)?M.ex:W.ph==='nc'?M.c:['ready','swap','res'].includes(W.ph)||W.ph==='n2'||W.ph==='play'&&W.turn===N.uid||W.ph==='pick'&&W.pk.by===N.uid;if(!w||M.in&&(W.ph!=='n1'||W.pur||M.in.g))return;
+          const L=DR.live(W).filter(u=>u!==N.uid);if(['dawn','n1','nc'].includes(W.ph)){{const k=W.ph==='n1'&&M.in?'g':'v';A.dnv(L[k==='g'?1:0]);A.dnok(k)}}else if(['ready','swap','res'].includes(W.ph))A.dok();else if(W.ph==='n2')A.dn2('-1');else if(W.ph==='pick')A.dpick(W.pl[W.pk.tg].tr.indexOf(0));else W.did?A.dend():A.ddraw()}""")
         if i==60: A.evaluate("A.dseat(DU.W.ord[0])");A.wait_for_timeout(150);A.screenshot(path='shots/f_seat.png');A.evaluate("A.dx()");A.screenshot(path='shots/f_play.png')
         A.wait_for_timeout(250)
     print('phases',' '.join(seen)[:500]);A.wait_for_timeout(500);A.screenshot(path='shots/f_over.png')

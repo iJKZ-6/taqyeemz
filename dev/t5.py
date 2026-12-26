@@ -25,7 +25,7 @@ with sync_playwright() as p:
     A.click('[data-a=start]')
     for g in P: g.wait_for_selector('.dz',timeout=8000)
     A.wait_for_timeout(300);0
-    W=lambda g:g.evaluate('({ph:DU.W.ph,s:DU.W.s,turn:DU.W.turn,win:DU.W.win,ex:DU.M&&DU.M.ex,c:DU.M&&DU.M.c,al:(DU.W.pl[N.uid]||{}).al,pk:DU.W.pk,inn:!!(DU.M&&DU.M.in),hand:DU.M?DU.M.hand.length:0})')
+    W=lambda g:g.evaluate('({ph:DU.W.ph,s:DU.W.s,turn:DU.W.turn,win:DU.W.win,ex:DU.M&&DU.M.ex,c:DU.M&&DU.M.c,al:(DU.W.pl[N.uid]||{}).al,pk:DU.W.pk,inn:!!(DU.M&&DU.M.in&&(DU.W.ph!=="n1"||DU.W.pur||DU.M.in.g)),hand:DU.M?DU.M.hand.length:0})')
     fast="DR.DUR.d0=DR.DUR.d1=DR.DUR.n0=DR.DUR.n1z=DR.DUR.ncz=1.5"
     A.evaluate(fast);seen=set();n=0;ov=set();taken=False
     def shot(k,g):
@@ -67,9 +67,10 @@ with sync_playwright() as p:
                             cs.nth(i).click(timeout=1500)
                             if g.locator('.st.can').count():
                                 shot('target',g);g.locator('.st.can').first.click(timeout=1500)
-                                if g.locator('.st.can').count() and g.locator('[data-a=dplay]:disabled').count() and not g.locator('[data-a=dblue]').count(): g.locator('.st.can').first.click(timeout=1500)
-                                if g.locator('[data-a=dblue]').count(): g.locator('[data-a=dblue]').first.click()
-                                if g.locator('[data-a=dplay]:not(:disabled)').count(): shot('chosen',g);g.click('[data-a=dplay]');played=True;break
+                                g.wait_for_timeout(120)
+                                if g.locator('[data-a=dblue]').count(): shot('blue',g);g.locator('[data-a=dblue]').first.click()
+                                elif g.locator('.st.can').count(): shot('second',g);g.locator('.st.can').first.click(timeout=1500)
+                                g.wait_for_timeout(250);played=True;break
                             if g.locator('.hc.sl').count(): g.locator('.hc.sl').first.click()
                     if not played: g.locator('[data-a=ddraw],[data-a=dend]').first.click(timeout=1500)
             except Exception as e:
