@@ -9,3 +9,6 @@
 - `site/js/gear.js` الصور والخلفيات والإطارات والشعارات. شروط الفوز فيها مكررة في القواعد، فإذا تغيّر شرط يتغيّر بالمكانين.
 - `site/js/dira.js` قوانين ليلة الديرة لحالها (بدون شاشة)، و`site/js/dtable.js` الطاولة والليل والكتيب، و`site/voice/` صوت القائد: 12 ملف mp3، تقدر تبدل أي واحد بنفس الاسم. اختبار القوانين: `node dev/dira.js` و`node dev/rules.js`، وسلوك البوتات: `node dev/bots.js`.
 - `site/js/news.js` إعلان التحديثات. كل تحديث جديد: ضف سطر فوق برقم أكبر، ويطلع لكل حساب مرة وحدة.
+
+## الأرشيف
+لعبة كورة 1 ضد 1 (`site/js/arch.js`، البطاقات في `site/data/cards.json`). بيانات الأهداف من pannadata (Opta) وStatsBomb open data وinternational_results وويكيبيديا، والأعلام من flag-icons (MIT).
