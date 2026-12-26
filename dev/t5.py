@@ -24,7 +24,7 @@ with sync_playwright() as p:
     P[1].click('.sh [data-a=dx]')
     A.click('[data-a=start]')
     for g in P: g.wait_for_selector('.dz',timeout=8000)
-    A.wait_for_timeout(300);P[1].screenshot(path='shots/d_close.png')
+    A.wait_for_timeout(300);0
     W=lambda g:g.evaluate('({ph:DU.W.ph,s:DU.W.s,turn:DU.W.turn,win:DU.W.win,ex:DU.M&&DU.M.ex,c:DU.M&&DU.M.c,al:(DU.W.pl[N.uid]||{}).al,pk:DU.W.pk,inn:!!(DU.M&&DU.M.in),hand:DU.M?DU.M.hand.length:0})')
     fast="DR.DUR.d0=DR.DUR.d1=DR.DUR.n0=DR.DUR.n1z=DR.DUR.ncz=1.5"
     A.evaluate(fast);seen=set();n=0;ov=set();taken=False
@@ -45,6 +45,8 @@ with sync_playwright() as p:
                     if aw and not x['inn'] and g.locator('.nb').count():
                         shot(ph+'_awake',g);g.locator('.nb').nth(n%3).click(timeout=1500);g.wait_for_timeout(60);shot(ph+'_sel',g);g.click('[data-a=dnok]',timeout=1500)
                     elif not aw: shot(ph+'_sleep',g)
+                elif ph=='ready':
+                    if g.locator('[data-a=drd]').count() and not x['inn']: shot('ready0',g);g.click('.rdt');g.wait_for_timeout(700);shot('ready1',g);g.click('[data-a=dok]',timeout=1500)
                 elif ph in('swap','res'):
                     if g.locator('[data-a=dok]').count():
                         if ph=='swap' and 'swap_open' not in seen: g.click('.tc.xl');shot('swap_open',g)
