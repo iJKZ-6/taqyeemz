@@ -8,7 +8,7 @@ const DR=(()=>{
   // the four trial cards with a power. whoever holds one is still مسالم as far as the card says
   const SP=['p','x','h','r'];
   const TB={4:[1,5],5:[1,5],6:[2,5],7:[2,5],8:[2,4],9:[2,4],10:[2,3],11:[2,3],12:[2,3]};
-  const DUR={char:30,ready:90,d0:5,dawn:60,d1:6,play:60,pick:30,heal:30,swap:24,n0:7,n1:60,n1z:8,nc:40,ncz:5,n2:40,res:18,over:0},AUTO=new Set(['d0','d1','n0','n1z','ncz']); // AUTO: the leader is talking, everybody waits
+  const DUR={char:30,ready:90,d0:12,dawn:60,d1:7,play:60,pick:30,heal:30,swap:24,n0:15,n1:60,n1z:9,nc:40,ncz:7,n2:20,n2s:3,vd:10,over:0},AUTO=new Set(['d0','d1','n0','n1z','ncz']),HOLD=new Set(['n2s','vd']); // AUTO: the leader is talking, everybody waits. HOLD: something is being shown for F.hold seconds
   let rnd=()=>{const c=globalThis.crypto;return c&&c.getRandomValues?c.getRandomValues(new Uint32Array(1))[0]/4294967296:Math.random()};
   const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},any=a=>a[rnd()*a.length|0];
   const col=id=>K[CARD[id]][1],kd=id=>CARD[id],has=(p,k)=>p.blue.some(c=>CARD[c]===k);
@@ -71,10 +71,10 @@ const DR=(()=>{
     if(e==='k'){(o.was=o.was||{})[u]=1;F.ord.forEach(y=>{if(y===u)return;const h=(o.help[y]||{})[u]||0,a=(o.acc[y]||{})[u]||0;if(h)sus(F,y,Math.min(1.3,.6*h));if(a>=3)sus(F,y,-.5)})}
     if(e==='s'){sus(F,u,-.18);if(v&&v!==u)sus(F,v,.12)}
     const gm=o.gm=o.gm||{};if(e==='gamble')gm[u]=Math.min(2.4,(gm[u]||0)+(x>2?.9:.3));if(e==='confess')gm[u]=(gm[u]||0)*.4-.2};
-  // turns one card over and starts what it does. by: who accused him, null when nobody did. night: quiet, everyone sees it in the morning
-  const open=(F,u,i,by,night)=>{const p=F.pl[u],t=p.tr[i];t.r=1;if(night)F.res.cf.push([u,t.t]);say(F,`انكشفت من عند ${p.n}: ${TN[t.t]}`,'r'+t.t);saw(F,t.t==='k'?'k':'s',u,by);
+  // turns one card over and starts what it does. by: who accused him, null when nobody did. night: in the interrogation room, nobody draws from it
+  const open=(F,u,i,by,night)=>{const p=F.pl[u],t=p.tr[i];t.r=1;if(night)F.iq.r[u].t.push(t.t);say(F,`انكشفت من عند ${p.n}: ${TN[t.t]}`,'r'+t.t);saw(F,t.t==='k'?'k':'s',u,by);
     const back=t.t==='r'&&live(F).find(x=>F.pl[x].tr.some(y=>y.t==='c'&&y.r)&&(x!==u||hid(p).length)),hit=t.t==='p'&&by&&by!==u&&F.pl[by].al,more=t.t==='x'&&hid(p).length,cure=t.t==='h'&&heals(F,u).length;
-    if(!night)big(F,'card',p.n,TN[t.t],{c:t.t,u,d:{p:hit?`يكشف ورقة من عند ${nm(F,by)}!`:'محد اتهمه، فما صار شي',x:more?'تنفتح له ورقة ثانية!':'ما بقى له ورقة ثانية',h:cure?'يرجع ورقة مسالم لواحد من الديرة':'ما فيه أحد يتعالج',r:back?'ورقة الشايب ترجع تتقفل!':'الشايب مو مكشوف، فما لها فايدة'}[t.t]||''});
+    big(F,'card',p.n,TN[t.t],{c:t.t,u,d:{p:hit?`يكشف ورقة من عند ${nm(F,by)}!`:'محد اتهمه، فما صار شي',x:more?'تنفتح له ورقة ثانية!':'ما بقى له ورقة ثانية',h:cure?'يرجع ورقة مسالم لواحد من الديرة':'ما فيه أحد يتعالج',r:back?'ورقة الشايب ترجع تتقفل!':'الشايب مو مكشوف، فما لها فايدة'}[t.t]||''});
     if(!night)live(F).filter(x=>x!==u&&eff(F,x)==='gossip').forEach(x=>{if(take(F,x,1))say(F,`${nm(F,x)} سحبت ورقة من الأخبار.`)});
     if(won(F))return;
     if(back){const q=F.pl[back];q.tr.find(y=>y.t==='c').r=0;mixUp(q);say(F,`رجع الشيخ! ورقة الشايب عند ${q.n} تقفلت، ورجع يحمي.`,'rc');ob(F).back=back;big(F,'back',q.n,'رجع الشيخ! ورقته تقفلت ورجع يحمي',{u:back})}
@@ -107,12 +107,21 @@ const DR=(()=>{
     L.forEach(u=>fx(F,g[u][1]||'dk',u,{t:'sw'}));L.forEach(u=>{const p=F.pl[u],[c,f]=g[u],was=p.ex;p.tr=[...p.tr.filter(t=>t.r),...shuf([...p.tr.filter(t=>!t.r),c])];if(c.t==='k')p.ex=1;F.sw[u]={t:c.t,f,nw:!was&&p.ex?1:0}});
     // whoever lost a traitor card knows exactly who took it; for everybody else the doubt moves along with the cards
     {const o=ob(F),s0={...o.s};if(rnd()<.5)o.back=null;L.forEach(u=>{const f=g[u][1];if(f)o.s[u]=(s0[u]||0)*.85+(s0[f]||0)*.2;Object.values(o.m).forEach(m=>{if(m.sure[u])m.sure[u]*=1-1/(hid(F.pl[u]).length||1)});if(f&&o.m[f]&&g[u][0].t==='k')o.m[f].sure[u]=1})}go(F,'swap')};
-  const night=F=>{F.nt++;F.sh=null;F.vic=null;F.res=null;know(F);say(F,'نزل الليل على الديرة.','night');go(F,'n0')};
+  const night=F=>{F.nt++;F.sh=null;F.vic=null;F.iq=null;F.vd=null;know(F);say(F,'نزل الليل على الديرة.','night');go(F,'n0')};
   const dayAgain=F=>{const g=F.cat1;F.cat1=null;if(!F.pur){if(g&&F.pl[g].al){drop(F);F.pl[g].blue.push(CAT);fx(F,'dk',g,{c:CAT,t:'cat'});say(F,`الخونة نقلوا القطة السوداء إلى ${nm(F,g)}.`,'cat');big(F,'cat',nm(F,g),'صارت عنده القطة السوداء')}}
     const n=CARD.indexOf('night'),k=[...F.deck,...F.disc].filter(c=>c!==n&&c!==CAT);F.deck=[n,...shuf(k)];F.disc=[];F.sh=null;draw(F)};
   // who still has to answer in a phase where everybody answers
-  const wait=F=>{const L=live(F),ph=F.ph;if(ph==='dawn')return L.filter(u=>F.pl[u].ex&&!F.in[u]);if(ph==='n1')return L.filter(u=>F.pl[u].ex&&!(F.in[u]&&F.in[u].v&&(F.pur||F.in[u].g)));if(ph==='nc')return L.filter(u=>isC(F,u)&&!F.in[u]);if(ph==='char'||ph==='ready'||ph==='swap'||ph==='res')return L.filter(u=>!F.in[u]);if(ph==='n2')return L.filter(u=>!safe(F,u)&&!F.in[u]);if(ph==='play')return[F.turn];if(ph==='pick')return[F.pk.by];if(ph==='heal')return[F.hl];return[]};
-  const safe=(F,u)=>F.sh===u||has(F.pl[u],'gun');
+  const wait=F=>{const L=live(F),ph=F.ph;if(ph==='dawn')return L.filter(u=>F.pl[u].ex&&!F.in[u]);if(ph==='n1')return L.filter(u=>F.pl[u].ex&&!(F.in[u]&&F.in[u].v&&(F.pur||F.in[u].g)));if(ph==='nc')return L.filter(u=>isC(F,u)&&!F.in[u]);if(ph==='char'||ph==='ready'||ph==='swap')return L.filter(u=>!F.in[u]);if(ph==='n2')return[F.iq.l[F.iq.i]];if(ph==='play')return[F.turn];if(ph==='pick')return[F.pk.by];if(ph==='heal')return[F.hl];return[]};
+  // ---- the interrogation room: one player after the other, starting with whoever has the black cat
+  const enter=F=>{const L=live(F);L.forEach(u=>mixUp(F.pl[u]));let u=L.find(x=>has(F.pl[x],'cat'))||any(L);const l=[];L.forEach(()=>{l.push(u);u=step(F,u,1)});F.iq={l,i:-1,r:{}};say(F,`التحقيق يبدأ من ${nm(F,l[0])}.`,'night');ask(F)};
+  const stay=(F,t)=>{F.hold=t;go(F,'n2s')};
+  const ask=F=>{const q=F.iq;for(;;){q.i++;if(q.i>=q.l.length)return judge(F);const u=q.l[q.i],p=F.pl[u];if(!p.al)continue;
+      if(has(p,'gun')){q.r[u]={k:'gun',t:[]};say(F,`${p.n} محمي بسلاحه.`,'gun');return stay(F,2.6)}
+      if(hid(p).length<2){q.r[u]={k:'one',t:[]};say(F,`${p.n} باقي له ورقة وحدة، فيجازف غصب.`);return stay(F,2.6)}return go(F,'n2')}};
+  const answer=(F,yes)=>{const q=F.iq,u=q.l[q.i],p=F.pl[u],h=hid(p),b0=F.bi;saw(F,yes?'confess':'gamble',u,null,h.length);q.r[u]={k:yes?'c':'g',t:[]};
+    if(!yes){say(F,`${p.n} مجازف.`);return stay(F,2.8)}show(F,u,any(h),null,1);if(!F.win)stay(F,1.2+F.bg.filter(b=>b.i>b0).reduce((a,b)=>a+(b.k==='card'?b.d?3.8:3.1:b.k==='die'?3.6:2),0))};
+  // what happened: who الشايب covered and whom the traitors reached come out together
+  const judge=F=>{const v=F.vic,q=F.iq.r;F.vd={sh:F.sh,no:live(F).length<3?'two':F.ncd?'':'gone',v:v||null,s:!v?'none':!F.pl[v].al?'left':F.sh===v?'sh':(q[v]||{}).k==='gun'?'gun':(q[v]||{}).k==='c'?'cf':''};if(F.sh)say(F,`الشايب حمى ${nm(F,F.sh)}.`,'fort');F.hold=DUR.vd;go(F,'vd')};
   // closes the phase with whatever answers arrived; used when all are in, or the time is up
   const end=F=>{const ph=F.ph,L=live(F);
     if(ph==='char'){F.ord.forEach(u=>F.pl[u].ch=F.opt[u][F.in[u]?F.in[u].v:0]);F.opt=null;return go(F,'ready')}
@@ -125,16 +134,16 @@ const DR=(()=>{
     if(ph==='swap'){if(!won(F))draw(F);return}
     if(ph==='n0')return go(F,'n1');
     if(ph==='n1'){F.vic=vote(F,'v');F.cat1=F.pur?null:vote(F,'g');return go(F,'n1z')}
-    if(ph==='n1z'){if(L.some(u=>isC(F,u)))return go(F,'nc');L.forEach(u=>mixUp(F.pl[u]));return go(F,'n2')}
+    if(ph==='n1z'){if(L.some(u=>isC(F,u))){F.ncd=1;return go(F,'nc')}F.ncd=0;return enter(F)}
     if(ph==='nc'){const c=L.find(u=>isC(F,u)&&F.in[u]);F.sh=c?F.in[c].v:null;return go(F,'ncz')}
-    if(ph==='ncz'){if(F.sh)say(F,`الشايب حط درعه عند ${nm(F,F.sh)}.`,'fort');L.forEach(u=>mixUp(F.pl[u]));return go(F,'n2')}
-    if(ph==='n2'){const cf=L.filter(u=>!safe(F,u)&&F.in[u]&&F.in[u].c>=0&&hid(F.pl[u]).length>1&&hid(F.pl[u]).includes(F.in[u].c)).map(u=>[u,F.in[u].c]),v=F.vic,s=!v?'none':F.sh===v?'sh':has(F.pl[v],'gun')?'gun':cf.some(x=>x[0]===v)?'cf':'';
-      L.forEach(u=>{if(safe(F,u)||hid(F.pl[u]).length<2)return;saw(F,cf.some(x=>x[0]===u)?'confess':'gamble',u,null,hid(F.pl[u]).length)});F.res={cf:[],v:s==='none'?null:v,s};for(const [u,i] of cf){if(F.win)break;if(F.pl[u].al&&!F.pl[u].tr[i].r)show(F,u,i,null,1)}
-      if(!F.win){if(!s)die(F,v,'اغتالوه الخونة بالليل');else{say(F,s==='none'?'مرّت الليلة بسلام.':'الخونة حاولوا يغتالون، وما قدروا.','fort')}}if(!F.win)go(F,'res');return}
-    if(ph==='heal')return cure(F,any(heals(F,F.hl)));
-    if(ph==='res'){F.nx={k:'day'};return next(F)}};
+    if(ph==='ncz')return enter(F);
+    if(ph==='n2')return answer(F,0);
+    if(ph==='n2s')return ask(F);
+    if(ph==='vd'){const{v,s}=F.vd;if(v&&!s)die(F,v,'اغتالوه الخونة بالليل');else say(F,s==='none'?'مرّت الليلة بسلام.':s==='left'?'اللي اختاروه الخونة كان طالع قبلهم.':`${nm(F,v)} انحمى من الاغتيال.`,'fort');if(F.win)return;F.nx={k:'day'};return next(F)}
+    if(ph==='heal')return cure(F,any(heals(F,F.hl)));};
   const pick=(F,i)=>{const{by,tg,w}=F.pk;if(w==='acc')F.nx={k:'play',by};if(w==='cons')F.nx={k:'swap'};show(F,tg,i,w==='acc'?by:null);if(!F.win)next(F)};
-  const hitT=(F,by,u)=>{if(tot(F,u)<need(F,by,u))return;const p=F.pl[u],b=F.pl[by];p.red.slice(0,7).forEach(c=>fx(F,u,'dc',{c}));burn(F,p.red.splice(0));if(eff(F,by)==='clean'&&b.red.length){b.red.forEach(c=>fx(F,by,'dc',{c}));burn(F,b.red.splice(0));say(F,`${b.n} نظّف صفحته من الاتهامات.`)}if(eff(F,by)==='quick'){const g=take(F,by,2);if(g)say(F,`${b.n} سحبت ${g===2?'ورقتين':'ورقة'} قبل الكشف.`)}F.pk={by,tg:u,w:'acc'};say(F,`اكتملت الاتهامات على ${p.n}، و${b.n} يكشف له ورقة.`);go(F,'pick')};
+  // a شاهد is enough by itself, so it burns alone and the accusations already there stay. any other card burns everything, with what it wasted
+  const hitT=(F,by,u,id)=>{const n0=need(F,by,u);if(tot(F,u)<n0)return;const p=F.pl[u],b=F.pl[by],solo=id!=null&&val(F,id,u)>=n0,out=solo?[id]:[...p.red];out.slice(0,7).forEach(c=>fx(F,u,'dc',{c}));p.red=p.red.filter(c=>!out.includes(c));burn(F,out);if(solo&&p.red.length)say(F,`الشاهد احترق لحاله، وبقى على ${p.n} ${tot(F,u)} اتهامات.`);if(eff(F,by)==='clean'&&b.red.length){b.red.forEach(c=>fx(F,by,'dc',{c}));burn(F,b.red.splice(0));say(F,`${b.n} نظّف صفحته من الاتهامات.`)}if(eff(F,by)==='quick'){const g=take(F,by,2);if(g)say(F,`${b.n} سحبت ${g===2?'ورقتين':'ورقة'} قبل الكشف.`)}F.pk={by,tg:u,w:'acc'};say(F,`اكتملت الاتهامات على ${p.n}، و${b.n} يكشف له ورقة.`);go(F,'pick')};
   const dup=F=>live(F).forEach(u=>{const p=F.pl[u],l=p.blue.filter(c=>CARD[c]==='link');if(l.length>1){p.blue=p.blue.filter(c=>CARD[c]!=='link');burn(F,l);say(F,`ورقتين الارتباط صارت عند ${p.n} وانحرقت.`)}});
   const play=(F,u,a)=>{const p=F.pl[u],id=a.c,k=CARD[id];if(!p.hand.includes(id))return'الورقة مو معك.';if(K[k][1]==='k')return'ما تنلعب.';
     if(k==='storm'){p.hand.splice(p.hand.indexOf(id),1);F.did=1;fx(F,u,'dc',{c:id});burn(F,[id]);const L=live(F),was=Object.fromEntries(L.map(x=>[x,F.pl[x].ch])),c=chars(L.map(x=>({id:x})),was);L.forEach((x,i)=>{F.pl[x].ch=c[i];F.pl[x].u=0});F.see=null;say(F,`${p.n} لعب الإعصار، وتبدلت كل الشخصيات!`,'storm');big(F,'storm','الإعصار','تبدلت شخصيات الكل');return''}const as=k==='ali'&&a.as&&eff(F,u)==='help',two=k==='camel'||k==='rob';
@@ -142,8 +151,8 @@ const DR=(()=>{
     if(k==='pard'&&!q.blue.includes(a.b))return'اختر الورقة الزرقاء.';
     p.hand.splice(p.hand.indexOf(id),1);F.did=1;const N=K[k][0];fx(F,u,a.t,{c:id,t:K[k][1]==='r'||as?'hit':k});
     if(['ali','fort','gun'].includes(k)&&!as)saw(F,'help',u,a.t);if(K[k][1]==='r'||as)saw(F,'acc',u,a.t,as?7:val(F,id,a.t));
-    if(K[k][1]==='r'){q.red.push(id);say(F,`${p.n} حط ${N} على ${q.n}.`,'acc');hitT(F,u,a.t)}
-    else if(as){q.red.push(id);say(F,`${p.n} لعب فزعته كأنها شاهد على ${q.n}.`,'acc');hitT(F,u,a.t)}
+    if(K[k][1]==='r'){q.red.push(id);say(F,`${p.n} حط ${N} على ${q.n}.`,'acc');hitT(F,u,a.t,id)}
+    else if(as){q.red.push(id);say(F,`${p.n} لعب فزعته كأنها شاهد على ${q.n}.`,'acc');hitT(F,u,a.t,id)}
     else if(k==='ali'){burn(F,[id]);const o=q.red.filter(c=>val(F,c,a.t)===1).slice(0,3),h=q.red.find(c=>val(F,c,a.t)===3),r=o.length===3||h==null?o:[h];q.red=q.red.filter(c=>!r.includes(c));r.forEach(c=>fx(F,a.t,'dc',{c}));burn(F,r);say(F,`${p.n} فزع لـ${q.n} وخفف عنه الاتهامات.`,'ali')}
     else if(k==='skip'){q.skip.push(id);say(F,`${p.n} ريّح ${q.n} دور كامل.`,'skip')}
     else if(k==='camel'){burn(F,[id]);[...q.red,...q.blue,...q.skip].slice(0,8).forEach(c=>fx(F,a.t,a.t2,{c,t:K[CARD[c]][1]==='r'?'hit':''}));['red','blue','skip'].forEach(x=>{z[x].push(...q[x]);q[x]=[]});say(F,`${p.n} نقل كل اللي قدام ${q.n} إلى ${z.n}.`,'camel');dup(F);hitT(F,u,a.t2)}
@@ -151,13 +160,16 @@ const DR=(()=>{
     else if(k==='fire'){burn(F,[id]);q.hand.slice(0,6).forEach(()=>fx(F,a.t,'dc',{t:'burn'}));burn(F,q.hand.splice(0));say(F,`${p.n} حرق أوراق ${q.n}.`,'fire')}
     else if(k==='pard'){fx(F,a.t,'dc',{c:a.b});burn(F,[id,a.b]);q.blue=q.blue.filter(c=>c!==a.b);say(F,`${p.n} شال ${K[CARD[a.b]][0]} من عند ${q.n}.`,'pard')}
     else{q.blue.push(id);say(F,`${p.n} حط ${N} عند ${q.n}.`,k);dup(F)}return''};
+  // everything stands still until whoever stopped it, or the head of the session, goes on. at night only the head can, and no name is shown
+  const dark=F=>AUTO.has(F.ph)||['dawn','n1','nc'].includes(F.ph);
+  const pause=(F,u,on,head)=>{if(F.win)return'خلصت الجولة.';if(on){if(F.pz)return'';if(dark(F)&&!head)return'العيون مغمضة. الرئيس بس يقدر يوقف الحين.';F.pz={u,n:dark(F)?'':F.pl[u]?F.pl[u].n:'القائد'};if(!dark(F))say(F,`${F.pz.n} وقّف اللعب.`);return''}if(!F.pz)return'';if(!head&&F.pz.u!==u)return'اللي وقّف اللعب أو الرئيس يكمّل.';F.pz=null;return''};
   // one player's move. returns '' when it counted, or the reason it did not
-  const act=(F,u,a)=>{const p=F.pl[u],ph=F.ph;if(a&&u===F.nar&&a.k==='nx'){if(a.s===F.s&&AUTO.has(ph))end(F);return''}if(!p||!a||F.win)return'ما تقدر الحين.';if(!p.al)return'أنت برا الجولة.';if(a.s!==F.s)return'تأخرت، تغيّر الدور.';const L=live(F),all=()=>{if(!wait(F).length)end(F);return''};
+  const act=(F,u,a)=>{const p=F.pl[u],ph=F.ph;if(a&&(a.k==='pz'||a.k==='go')&&(p||u===F.nar))return pause(F,u,a.k==='pz',u===F.nar);if(F.pz)return'اللعب موقّف.';if(a&&u===F.nar&&a.k==='nx'){if(a.s===F.s&&AUTO.has(ph))end(F);return''}if(!p||!a||F.win)return'ما تقدر الحين.';if(!p.al)return'أنت برا الجولة.';if(a.s!==F.s)return'تأخرت، تغيّر الدور.';const L=live(F),all=()=>{if(!wait(F).length)end(F);return''};
     if(ph==='char'){if(![0,1].includes(a.v))return'اختر وحدة.';F.in[u]={v:a.v};return all()}
-    if(ph==='ready'||ph==='swap'||ph==='res'){F.in[u]={v:1};return all()}
+    if(ph==='ready'||ph==='swap'){F.in[u]={v:1};return all()}
     if(ph==='dawn'||ph==='n1'){if(!p.ex)return'غمّض عيونك.';if(a.v!=null&&!L.includes(a.v)||a.g!=null&&(ph!=='n1'||!L.includes(a.g))||a.v==null&&a.g==null)return'اختر لاعب.';if(ph==='n1'&&a.v!=null&&F.pl[a.v].ex)return'هذا منكم! اختر واحد ثاني.';F.in[u]={...F.in[u],...(a.v!=null?{v:a.v}:{}),...(a.g!=null?{g:a.g}:{})};return all()}
     if(ph==='nc'){if(!isC(F,u))return'غمّض عيونك.';if(!L.includes(a.v)||a.v===u)return'اختر واحد غير نفسك.';F.in[u]={v:a.v};return all()}
-    if(ph==='n2'){if(safe(F,u))return'أنت محمي.';if(F.in[u])return'قررت خلاص.';if(a.c>=0&&hid(p).length<2)return'ما تقدر تكشف آخر ورقة.';F.in[u]={c:a.c>=0?any(hid(p)):-1};return''} // the host closes this phase a moment later, so the last player also sees his card. // which card turns over is chance, never a choice
+    if(ph==='n2'){if(F.iq.l[F.iq.i]!==u)return'مو دورك في التحقيق.';answer(F,a.c>=0);return''} // which card turns over is chance, never a choice
     if(ph==='heal'){if(F.hl!==u)return'مو أنت اللي تعالج.';if(!heals(F,u).includes(a.v))return'اختر واحد عنده ورقة مسالم مكشوفة.';cure(F,a.v);return''}
     if(ph==='pick'){if(F.pk.by!==u)return'مو دورك.';if(!hid(F.pl[F.pk.tg]).includes(a.i))return'اختر ورقة مقلوبة.';pick(F,a.i);return''}
     if(ph==='play'){if(F.turn!==u)return'مو دورك.';const e=eff(F,u);
@@ -169,7 +181,7 @@ const DR=(()=>{
       if(a.k==='ord'){if(!F.see||F.see.length!==(a.g||[]).length||F.see.some(c=>!a.g.includes(c)))return'رتبها كلها.';F.deck.splice(-F.see.length,F.see.length,...[...a.g].reverse());F.see=null;return''}}
     return'ما تقدر الحين.'};
   // ---- what leaves the host's device: the public table, and one private slice per player
-  const pub=F=>({gid:F.gid,ph:F.ph,s:F.s,ord:F.ord,turn:F.turn,did:F.did,dk:F.deck.length,dc:F.disc.length,nt:F.nt,sh:F.ph==='n2'?F.sh:null,pk:F.ph==='pick'?F.pk:null,hl:F.ph==='heal'?{u:F.hl,l:heals(F,F.hl)}:null,sp:SP.filter(x=>(F.o.sp||[]).includes(x)),res:F.ph==='res'?F.res:null,win:F.win,pur:F.pur||0,nar:F.nar,bots:F.o.bots||0,lg:F.lg.slice(-14),bg:F.bg,fx:F.fx,dn:['char','ready','swap','n2','res'].includes(F.ph)?live(F).length-wait(F).length:0,
+  const pub=F=>({gid:F.gid,ph:F.ph,s:F.s,ord:F.ord,turn:F.turn,did:F.did,dk:F.deck.length,dc:F.disc.length,nt:F.nt,sh:null,pz:F.pz||null,iq:F.iq&&['n2','n2s'].includes(F.ph)?{u:F.iq.l[F.iq.i],l:F.iq.l,r:F.iq.r}:null,vd:F.ph==='vd'?F.vd:null,hold:HOLD.has(F.ph)?F.hold:0,pk:F.ph==='pick'?F.pk:null,hl:F.ph==='heal'?{u:F.hl,l:heals(F,F.hl)}:null,sp:SP.filter(x=>(F.o.sp||[]).includes(x)),win:F.win,pur:F.pur||0,nar:F.nar,bots:F.o.bots||0,lg:F.lg.slice(-14),bg:F.bg,fx:F.fx,dn:['char','ready','swap'].includes(F.ph)?live(F).length-wait(F).length:0,
     pl:Object.fromEntries(F.ord.map(u=>{const p=F.pl[u];return[u,{n:p.n,ch:p.ch,al:p.al,red:p.red,blue:p.blue,skip:p.skip,hc:p.hand.length,u:p.u,tr:p.tr.map(t=>t.r?t.t:0),...(F.win?{ex:p.ex}:{})}]}))});
   const mine=(F,u)=>{const p=F.pl[u],e=p.al?eff(F,u):'',n=['dawn','n1'].includes(F.ph);return{s:F.s,hand:p.hand,tr:p.tr.map(t=>t.t),ex:p.ex,c:isC(F,u)?1:0,...(p.ex&&F.kn[u]?{kn:F.kn[u]}:{}),...(n&&p.ex?{mt:Object.fromEntries((F.kn[u]||[]).filter(x=>F.in[x]).map(x=>[x,F.in[x]]))}:{}),...(F.in[u]?{in:F.in[u]}:{}),...(p.got&&p.got.length?{got:p.got}:{}),...(F.ph==='swap'?{sw:F.sw[u]}:{}),...(F.see&&F.turn===u?{see:F.see}:{}),...(e==='scrap'&&F.turn===u&&p.u<2?{dis:F.disc.filter(c=>col(c)!=='k'&&c!==CAT)}:{}),...(F.opt?{opt:F.opt[u]}:{})}};
   const all=F=>({...Object.fromEntries(F.ord.map(u=>[u,{h:F.pl[u].hand,t:F.pl[u].tr.map(t=>t.t),e:F.pl[u].ex}])),_:{in:F.in,vic:F.vic}});
@@ -184,7 +196,7 @@ const DR=(()=>{
     // town: find the card, and if it does not seem to be anywhere else, go back to the known traitor and finish him. traitors: whoever is closest to leaving
     const last=tr&&foe.length===1,want=x=>tr?(mates.includes(x)?-9:1.2*few(x)+1.6*near(x)+(F.pl[x].tr.some(t=>t.t==='c'&&t.r)?-.2:0)+(o.back===x?.9:0)+(last?5:0)):(1.5*pk(x)+3.2*pk(x)/h(x)+(small?1.5/h(x):0)+(outed(F,x)?.05+1.9*clear**1.5+(small?.6:0)+.5*few(x)*clear*2:.45*few(x)*Math.max(.2,pk(x)*2))+1.1*near(x)*Math.max(.25,pk(x)*1.6+(outed(F,x)?.5*clear:0)));
     const trust=x=>tr?(mates.includes(x)?3:-1):-doubt(x)-(outed(F,x)?6:0)-2*pk(x),danger=x=>near(x)*2+1.5/h(x);
-    switch(F.ph){case'char':return{s,v:rnd()*2|0};case'ready':case'swap':case'res':return{s};
+    switch(F.ph){case'char':return{s,v:rnd()*2|0};case'ready':case'swap':return{s};
       case'dawn':{const f=mates.map(x=>F.in[x]&&F.in[x].v).find(Boolean);if(f&&rnd()<.8)return{s,v:f};return{s,v:rnd()<.16?any([u,...mates]):best(foe,x=>rnd(),1)}}
       case'n1':{const T=L.filter(x=>!F.pl[x].ex),fo=k=>mates.map(x=>F.in[x]&&F.in[x][k]).find(Boolean),hits=x=>mates.concat(u).reduce((a,y)=>a+((o.acc[x]||{})[y]||0),0);
         let v=fo('v');if(!v||rnd()<.15)v=best(T,x=>(has(F.pl[x],'gun')?-6:0)+.35*h(x)+.18*Math.min(9,hits(x))+(o.back===x?2.5:0)-(h(x)===1?.9:0),1.3);
@@ -223,6 +235,6 @@ const DR=(()=>{
     // now and then a traitor throws one light accusation at his own friend, to look honest
     if(tr&&!B.last&&F.did===0&&rnd()<.05){const c=reds.find(c=>CARD[c]==='acc'),x=mates.filter(x=>T.includes(x)&&tot(F,x)<3&&B.h(x)>2);if(c!=null&&x.length)return P(c,any(x))}
     return done};
-  return{K,CARD,CH,TB,DUR,AUTO,SP,bot,TN,start,act,end,wait,pub,mine,all,live,step,eff,val,tot,need,elig,has,hid,col,kd,isC,safe,set rnd(f){rnd=f}};
+  return{K,CARD,CH,TB,DUR,AUTO,HOLD,SP,bot,pause,dark,TN,start,act,end,wait,pub,mine,all,live,step,eff,val,tot,need,elig,has,hid,col,kd,isC,set rnd(f){rnd=f}};
 })();
 if(typeof module!=='undefined')module.exports=DR;
