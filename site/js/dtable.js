@@ -135,6 +135,8 @@ win:()=>q('الفوز','<p><b>المسالمين</b> يفوزون أول ما ت
     dpick(v){send({i:+v})},dnv(v){U.nv=v;re()},dnok(v){const x=U.nv;U.nv=null;send({v:x})},dci(v){U.ni=+v;re()},dn2(v){if(v==='')return;send({c:+v})},dok(){send({})},dch(v){send({v:+v})},
     dagain(){if(!RM.host())return;RM.begin()},dlobby(v,b){if(!RM.host())return;if(!W.win&&!b.dataset.ok){b.dataset.ok=1;b.textContent='أكيد؟ تنتهي عند الكل';return}RM.push('lobby')},
     dgo_(){S.rmode='dira';A.nav('rooms')}};
-  return{_m:x=>{M=x;paint()},begin,host,recv,stop,view,lob,X,art:()=>sky,face,get F(){return F},vOn,get W(){return W},get M(){return M},U}
+  // while eyes are closed no phone makes a sound except the leader's voice, so a tap never gives anyone away
+  const quiet=()=>!!W&&!W.win&&(DR.AUTO.has(W.ph)||['dawn','n1','nc'].includes(W.ph));
+  return{quiet,_m:x=>{M=x;paint()},begin,host,recv,stop,view,lob,X,art:()=>sky,face,get F(){return F},vOn,get W(){return W},get M(){return M},U}
 })();
 V.dira=()=>DU.view();Object.assign(A,DU.X);Object.assign(OWN,{dplay:'pass',ddraw:'next',dpeek:'',dmenu:'tap'});

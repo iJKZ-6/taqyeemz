@@ -72,7 +72,7 @@ fire(){hiss(0,.45,700,.35,3200);[0,1,2,3].forEach(i=>note(deg(i,1),.06*i,.16,.16
 tick(){note(980,0,.04,.14,'square')},
 gold(){for(let i=0;i<8;i++)note(deg(i%5,1+(i>4)),i*.05,.3,.12,'sine')},
 win(){[0,2,3,2,3,4].forEach((d,i)=>note(deg(d),[0,.14,.28,.46,.6,.74][i],i===5?.9:.18,.24));hiss(.74,.8,6000,.14);note(deg(0,-1),.74,.9,.25)}};
-const sfx=(k,a)=>{try{FX[k]&&FX[k](a)}catch(e){}};
+const sfx=(k,a)=>{if(S.scr==='dira'&&DU.quiet())return;try{FX[k]&&FX[k](a)}catch(e){}};
 
 const pts=d=>d===0?3:d===1?2:d<=3?1:0;
 const colr=s=>s>=75?'#178a45':s>=50?'#b86a00':'#c9261b';
