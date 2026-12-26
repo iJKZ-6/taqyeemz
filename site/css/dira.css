@@ -115,3 +115,5 @@ body.dira #deco{display:none}body.dira #app{max-width:560px;padding:0;gap:0;min-
 @media (prefers-reduced-motion:reduce){.flp.vf{transform:rotateY(180deg)}.cft{display:none}}
 @media (max-height:740px){.iqp{margin-top:62px}.iqp .fc{width:84px;height:84px}.iqb{gap:8px}.iqa{min-height:118px}.iqa .sp_{font-size:40px}.vc{width:142px;height:200px}.vdb{gap:11px;padding-bottom:20px}.vrs{min-height:98px}}
 .pzs .go{flex:0 0 auto;width:auto}.pzs b{white-space:nowrap}
+.plg{display:grid;grid-template-columns:repeat(5,auto);gap:12px 8px;justify-content:center;max-height:52dvh;overflow:auto;padding:10px 4px 8px;width:100%}.plg .hc.sl{transform:none}.plg .hc.sl .dc{outline-color:#1a1024}.plg .off{opacity:.45}.plg .hc .dc{width:54px;height:74px}
+.plg .hc .nu{inset:-9px auto auto -7px;margin:0}
