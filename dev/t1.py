@@ -6,7 +6,7 @@ ERR=[]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     def user(u,w,h,mob):
-        c=b.new_context(viewport={'width':w,'height':h},reduced_motion='reduce',has_touch=mob,permissions=['clipboard-read','clipboard-write']);pg=c.new_page()
+        c=b.new_context(viewport={'width':w,'height':h},reduced_motion='reduce',has_touch=mob,permissions=['clipboard-read','clipboard-write']);pg=c.new_page();pg.add_init_script("document.addEventListener(\'DOMContentLoaded\',()=>{const s=document.createElement(\'style\');s.textContent=\'#news{display:none!important}\';document.head.append(s)})")
         pg.on('pageerror',lambda e:ERR.append((u,str(e))));pg.on('console',lambda m:m.type=='error' and 'fonts' not in m.text and ERR.append((u,m.text)))
         pg.goto(U);pg.evaluate(f"sessionStorage.setItem('next','{u}')");return pg
     A=user('u1',1366,800,False);A.wait_for_selector('.gg');A.wait_for_timeout(500);A.screenshot(path='shots/login_pc.png')

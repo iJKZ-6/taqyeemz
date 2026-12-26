@@ -213,6 +213,13 @@
           ".read": "auth != null && root.child('dira').child($code).child('dead').child(auth.uid).val() === true"
         }
       }
+    },
+    "logos": {
+      ".read": "auth != null && root.child('users').child(auth.uid).exists()",
+      "$t": {
+        ".write": "auth != null && root.child('config/owner').val() === auth.uid",
+        ".validate": "newData.isString() && newData.val().length < 60000 && newData.val().matches(/^data:image\\/(png|webp|jpeg);base64,[A-Za-z0-9+\\/=]+$/)"
+      }
     }
   }
 }
