@@ -16,9 +16,10 @@ with sync_playwright() as p:
     # room
     A.evaluate("RM.create()");A.wait_for_function("RM.data()");c=A.evaluate("RM.code()")
     for g in(B,C): g.evaluate("c=>RM.join(c)",c);g.wait_for_function("RM.data()")
-    A.wait_for_timeout(300);A.evaluate("A.rset('rmode,arch')");A.wait_for_timeout(300);A.screenshot(path='shots/a_room.png',full_page=True);A.click('[data-v="arn,3"]');A.click('[data-a=start]')
+    A.wait_for_timeout(300);A.evaluate("A.rset('rmode,arch')");A.wait_for_timeout(300);A.click('[data-v="arn,0"]');A.wait_for_timeout(200);print('open rounds force a target',A.evaluate("[AU.v('arn'),AU.v('arw')]"));A.click('[data-v="arn,3"]');A.click('[data-v="arw,0"]');A.click('[data-v="arm,2"]');A.click('[data-v="art,0"]');A.wait_for_timeout(300);A.screenshot(path='shots/a_room.png',full_page=True);B.screenshot(path='shots/a_roomB.png',full_page=True);A.click('[data-a=start]')
     for g in P: g.wait_for_selector('.avw')
-    A.wait_for_timeout(400);[g.screenshot(path=f'shots/a_g{i}.png') for i,g in enumerate(P)]
+    A.wait_for_timeout(500);A.screenshot(path='shots/a_toss.png');print('public while closed',A.evaluate("Object.keys(AU.W).join()"),'early press',[g.locator('[data-a=ago]').count() for g in P]);A.wait_for_timeout(2600);[g.screenshot(path=f'shots/a_w{i}.png') for i,g in enumerate(P)];print('who can open',[g.locator('[data-a=ago]').count() for g in P],A.evaluate("AU.W.turn"))
+    h=A if A.evaluate("AU.W.turn")=='u1' else B;h.click('[data-a=ago]');[g.wait_for_function("AU.W.ph==='ask'") for g in P];A.wait_for_timeout(500);[g.screenshot(path=f'shots/a_g{i}.png') for i,g in enumerate(P)];print('all closed',C.evaluate("[AU.W.sl.length,AU.W.sl.filter(x=>x.o).length,AU.W.gs]"),'no clock',C.locator('.ack').count())
     print('leak to others',[g.evaluate("(()=>{const x=AU.W.sl[AU.W.tg];return 'v' in x})()") for g in P],'watcher has buttons',C.locator('.asl.my,.avw .go').count())
     n=0;rev=0;ans=0
     while n<160 and A.evaluate("AU.W.ph")!='over':
@@ -26,9 +27,13 @@ with sync_playwright() as p:
         if ph=='rev':
             rev+=1
             if rev==1: A.wait_for_timeout(500);[g.screenshot(path=f'shots/a_r{i}.png') for i,g in enumerate(P[:2])]
-            for g in(A,B):
-                if g.locator('[data-a=aok]').count(): g.click('[data-a=aok]')
-            A.wait_for_timeout(500);continue
+            A.click('[data-a=aok]');A.wait_for_timeout(500)
+            if rev==1: A.screenshot(path='shots/a_w9.png')
+            continue
+        if ph=='wait':
+            g=A if A.evaluate("AU.W.turn")=='u1' else B
+            if g.locator('[data-a=ago]').count(): g.click('[data-a=ago]')
+            g.wait_for_timeout(300);continue
         t=A.evaluate("AU.W.turn");g=A if t=='u1' else B
         try:g.wait_for_function(f"AU.W.turn==='{t}'&&AU.W.ph==='ask'",timeout=2000)
         except Exception: continue
@@ -45,9 +50,9 @@ with sync_playwright() as p:
     for g in P: g.wait_for_function("AU.W.ph==='over'")
     A.wait_for_timeout(400);A.screenshot(path='shots/a_over.png');print('steps',n,'cards',A.evaluate("AU.W.rd+1"),'score',A.evaluate("AU.W.sc"),'same on all',len({g.evaluate("JSON.stringify(AU.W.sc)") for g in P})==1,'logged',[g.evaluate("[...LG.values()].filter(x=>x.k==='arch').length") for g in P])
     # the head leaves in the middle: the next one carries on
-    A.click('[data-a=aag]');B.wait_for_function("AU.W.ph==='ask'");A.evaluate("RM.leave()");B.wait_for_function("RM.host()&&!!AU.F",timeout=9000);print('new head carries on',B.evaluate("[AU.F.ph,AU.F.ps.map(p=>p.n)]"))
+    A.click('[data-a=aag]');B.wait_for_function("AU.W.ph==='wait'");A.evaluate("RM.leave()");B.wait_for_function("RM.host()&&!!AU.F",timeout=9000);print('new head carries on',B.evaluate("[AU.F.ph,AU.F.ps.map(p=>p.n)]"))
     # alone against the bot
-    A.wait_for_timeout(300);A.evaluate("A.nav('rooms')");A.screenshot(path='shots/a_rooms.png',full_page=True);A.click('[data-a=atry]');A.wait_for_selector('.avw');A.wait_for_timeout(300);s=A.evaluate("AU.W.s")
+    A.wait_for_timeout(300);A.evaluate("A.nav('rooms')");A.screenshot(path='shots/a_rooms.png',full_page=True);A.evaluate("S.ars='u1'");A.click('[data-a=atry]');A.wait_for_selector('.avw');A.wait_for_timeout(300);print('chosen starter',A.evaluate('[AU.W.turn,AU.W.toss]'));s=A.evaluate("AU.W.s");A.click('[data-a=ago]');A.wait_for_function("AU.W.ph==='ask'");A.click('[data-a=amn]');A.click('[data-z=t][data-t="30"]');A.wait_for_timeout(300);print('clock added midway',A.locator('.ack').all_inner_texts());A.click('[data-a=amn]');A.screenshot(path='shots/a_menu.png');A.click('[data-z=t][data-t="0"]');A.wait_for_timeout(300);print('and gone',A.locator('.ack').count());A.evaluate("document.querySelector('.ov,.sheet,dialog[open]')&&0")
     for i in range(30):
         if A.evaluate("AU.W.turn")=='u1' and A.locator('.asl.my').count(): A.locator('.asl.my').first.click()
         A.wait_for_timeout(500)
