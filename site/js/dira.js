@@ -60,13 +60,24 @@ const DR=(()=>{
   const over=(F,w)=>{F.win=w;F.ord.forEach(u=>F.pl[u].tr.forEach(t=>t.r=t.r||2));go(F,'over');big(F,w==='t'?'wint':'wink',w==='t'?'فازوا المسالمين':'فازوا الخونة',w==='t'?'انكشفت كل أوراق الخائن':'ما بقى في الديرة مسالم')};
   const won=F=>{if(F.win)return true;const L=live(F);if(!F.ord.some(u=>F.pl[u].tr.some(t=>t.t==='k'&&!t.r))){over(F,'t');return true}if(L.every(u=>F.pl[u].ex)){over(F,'k');return true}return false};
   const TN={s:'مسالم',k:'خائن',c:'الشايب',p:'قوة خارقة',x:'فخ',h:'علاج',r:'رجع الشيخ'};
+  // ---- memory for the test players: only things everybody at the table could have noticed. never shown to anyone
+  const ob=F=>F.ob||(F.ob={s:{},acc:{},help:{},m:{}}),sus=(F,x,d)=>{const o=ob(F);o.s[x]=Math.max(-2.5,Math.min(4,(o.s[x]||0)+d))},put=(o,a,b,d)=>{o[a]=o[a]||{};o[a][b]=(o[a][b]||0)+d;return o[a][b]};
+  const outed=(F,x)=>F.pl[x].tr.some(t=>t.t==='k'&&t.r)||!!(ob(F).was||{})[x];
+  // every test player has his own temper, dealt once a game
+  const mem=(F,u)=>{const m=ob(F).m;return m[u]||(m[u]={gw:rnd()<.3?rnd()*.2:.5+rnd()*.9,par:.6+rnd()*.9,agg:.25+rnd()*.5,bold:rnd(),gr:rnd()*.8,few:.6+rnd()*.8,n:Object.fromEntries(F.ord.map(x=>[x,rnd()*1.2-.6])),g:{},sure:{}})};
+  const saw=(F,e,u,v,x)=>{const o=ob(F);
+    if(e==='acc'){put(o.acc,u,v,x);if(o.m[v]){const g=o.m[v].g;g[u]=(g[u]||0)+.3}if(outed(F,v))sus(F,u,-.12*x)}
+    if(e==='help'){put(o.help,u,v,1);if(outed(F,v))sus(F,u,.9)}
+    if(e==='k'){(o.was=o.was||{})[u]=1;F.ord.forEach(y=>{if(y===u)return;const h=(o.help[y]||{})[u]||0,a=(o.acc[y]||{})[u]||0;if(h)sus(F,y,Math.min(1.3,.6*h));if(a>=3)sus(F,y,-.5)})}
+    if(e==='s'){sus(F,u,-.18);if(v&&v!==u)sus(F,v,.12)}
+    const gm=o.gm=o.gm||{};if(e==='gamble')gm[u]=Math.min(2.4,(gm[u]||0)+(x>2?.9:.3));if(e==='confess')gm[u]=(gm[u]||0)*.4-.2};
   // turns one card over and starts what it does. by: who accused him, null when nobody did. night: quiet, everyone sees it in the morning
-  const open=(F,u,i,by,night)=>{const p=F.pl[u],t=p.tr[i];t.r=1;if(night)F.res.cf.push([u,t.t]);say(F,`انكشفت من عند ${p.n}: ${TN[t.t]}`,'r'+t.t);
+  const open=(F,u,i,by,night)=>{const p=F.pl[u],t=p.tr[i];t.r=1;if(night)F.res.cf.push([u,t.t]);say(F,`انكشفت من عند ${p.n}: ${TN[t.t]}`,'r'+t.t);saw(F,t.t==='k'?'k':'s',u,by);
     const back=t.t==='r'&&live(F).find(x=>F.pl[x].tr.some(y=>y.t==='c'&&y.r)&&(x!==u||hid(p).length)),hit=t.t==='p'&&by&&by!==u&&F.pl[by].al,more=t.t==='x'&&hid(p).length,cure=t.t==='h'&&heals(F,u).length;
     if(!night)big(F,'card',p.n,TN[t.t],{c:t.t,u,d:{p:hit?`يكشف ورقة من عند ${nm(F,by)}!`:'محد اتهمه، فما صار شي',x:more?'تنفتح له ورقة ثانية!':'ما بقى له ورقة ثانية',h:cure?'يرجع ورقة مسالم لواحد من الديرة':'ما فيه أحد يتعالج',r:back?'ورقة الشايب ترجع تتقفل!':'الشايب مو مكشوف، فما لها فايدة'}[t.t]||''});
     if(!night)live(F).filter(x=>x!==u&&eff(F,x)==='gossip').forEach(x=>{if(take(F,x,1))say(F,`${nm(F,x)} سحبت ورقة من الأخبار.`)});
     if(won(F))return;
-    if(back){const q=F.pl[back];q.tr.find(y=>y.t==='c').r=0;mixUp(q);say(F,`رجع الشيخ! ورقة الشايب عند ${q.n} تقفلت، ورجع يحمي.`,'rc');big(F,'back',q.n,'رجع الشيخ! ورقته تقفلت ورجع يحمي',{u:back})}
+    if(back){const q=F.pl[back];q.tr.find(y=>y.t==='c').r=0;mixUp(q);say(F,`رجع الشيخ! ورقة الشايب عند ${q.n} تقفلت، ورجع يحمي.`,'rc');ob(F).back=back;big(F,'back',q.n,'رجع الشيخ! ورقته تقفلت ورجع يحمي',{u:back})}
     if(hit)F.q.push({e:'p',u,by});if(t.t==='h')F.q.push({e:'h',u});
     if(more){say(F,`فخ! تنفتح ورقة ثانية من عند ${p.n}.`,'rx');open(F,u,any(hid(p)),by,night)}};
   const heals=(F,u)=>live(F).filter(x=>x!==u&&F.pl[x].tr.some(t=>t.t==='s'&&t.r));
@@ -79,7 +90,7 @@ const DR=(()=>{
       if(!heals(F,x.u).length){say(F,`علاج ${p.n} راح: ما فيه أحد يتعالج.`,'rh');continue}F.hl=x.u;return go(F,'heal')}
     if(F.win)return;const n=F.nx||{};F.nx=null;if(n.k==='swap')return swap(F);if(n.k==='day')return dayAgain(F);if(F.pl[n.by].al)go(F,'play');else turn(F,step(F,n.by,1))};
   const cure=(F,v)=>{const p=F.pl[v];p.tr.find(t=>t.t==='s'&&t.r).r=0;mixUp(p);say(F,`${nm(F,F.hl)} عالج ${p.n}: رجعت له ورقة مسالم مقلوبة.`,'rh');big(F,'heal',p.n,'تعالج! رجعت له ورقة مسالم',{u:v});next(F)};
-  const die=(F,u,why)=>{const p=F.pl[u];if(!p.al||F.win)return;const L=live(F),pair=has(p,'link')&&L.find(x=>x!==u&&has(F.pl[x],'link')),H=L.filter(x=>x!==u&&eff(F,x)==='heir').sort((a,b)=>(F.pl[a].ch==='heir'?0:1)-(F.pl[b].ch==='heir'?0:1));
+  const die=(F,u,why)=>{const p=F.pl[u];if(!p.al||F.win)return;if(p.tr.some(t=>t.t==='k'))saw(F,'k',u);else Object.entries(ob(F).acc).forEach(([y,a])=>{if(y!==u&&(a[u]||0)>=4)sus(F,y,.35)});const L=live(F),pair=has(p,'link')&&L.find(x=>x!==u&&has(F.pl[x],'link')),H=L.filter(x=>x!==u&&eff(F,x)==='heir').sort((a,b)=>(F.pl[a].ch==='heir'?0:1)-(F.pl[b].ch==='heir'?0:1));
     p.al=0;p.tr.forEach(t=>{if(!t.r)t.n=1;t.r=1});say(F,`${p.n} طلع من الديرة: ${why}`,'die');big(F,'die',p.n,why,{u,tr:p.tr.map(t=>t.t+(t.n?'':'0'))});{const k=p.tr.some(t=>t.t==='k'),c=p.tr.some(t=>t.t==='c');say(F,k&&c?`${p.n} كان عنده خائن والشايب!`:k?`${p.n} كان خائن!`:c?`${p.n} كان الشايب!`:`أوراق ${p.n} كلها مسالم.`,k?'rk':c?'rc':'rs')}
     if(p.blue.includes(CAT)){p.blue=p.blue.filter(c=>c!==CAT);burn(F,[CAT]);fx(F,u,'dc',{c:CAT});say(F,`انحرقت القطة مع ${p.n}.`,'cat')}
     const g=[...p.hand,...p.blue];if(H.length&&!F.pur){g.forEach((c,i)=>{F.pl[H[i%H.length]].hand.push(c);if(i<6)fx(F,u,H[i%H.length])});if(g.length)say(F,`${H.map(x=>nm(F,x)).join(' و ')} ورث أوراق ${p.n}.`)}else burn(F,g);burn(F,[...p.red,...p.skip]);p.hand=[];p.blue=[];p.red=[];p.skip=[];
@@ -93,7 +104,9 @@ const DR=(()=>{
   const swap=F=>{const L=live(F),g={};F.sw={};if(L.length<2)return won(F);
     if(F.o.mix){const pool=shuf(L.map(u=>{const p=F.pl[u];return p.tr.splice(any(hid(p)),1)[0]}));L.forEach((u,i)=>g[u]=[pool[i],''])}
     else{const out=Object.fromEntries(L.map(u=>{const p=F.pl[u];return[u,p.tr.splice(any(hid(p)),1)[0]]}));L.forEach(u=>{const l=step(F,u,1);g[u]=[out[l],l]})}
-    L.forEach(u=>fx(F,g[u][1]||'dk',u,{t:'sw'}));L.forEach(u=>{const p=F.pl[u],[c,f]=g[u],was=p.ex;p.tr=[...p.tr.filter(t=>t.r),...shuf([...p.tr.filter(t=>!t.r),c])];if(c.t==='k')p.ex=1;F.sw[u]={t:c.t,f,nw:!was&&p.ex?1:0}});go(F,'swap')};
+    L.forEach(u=>fx(F,g[u][1]||'dk',u,{t:'sw'}));L.forEach(u=>{const p=F.pl[u],[c,f]=g[u],was=p.ex;p.tr=[...p.tr.filter(t=>t.r),...shuf([...p.tr.filter(t=>!t.r),c])];if(c.t==='k')p.ex=1;F.sw[u]={t:c.t,f,nw:!was&&p.ex?1:0}});
+    // whoever lost a traitor card knows exactly who took it; for everybody else the doubt moves along with the cards
+    {const o=ob(F),s0={...o.s};if(rnd()<.5)o.back=null;L.forEach(u=>{const f=g[u][1];if(f)o.s[u]=(s0[u]||0)*.85+(s0[f]||0)*.2;Object.values(o.m).forEach(m=>{if(m.sure[u])m.sure[u]*=1-1/(hid(F.pl[u]).length||1)});if(f&&o.m[f]&&g[u][0].t==='k')o.m[f].sure[u]=1})}go(F,'swap')};
   const night=F=>{F.nt++;F.sh=null;F.vic=null;F.res=null;know(F);say(F,'نزل الليل على الديرة.','night');go(F,'n0')};
   const dayAgain=F=>{const g=F.cat1;F.cat1=null;if(!F.pur){if(g&&F.pl[g].al){drop(F);F.pl[g].blue.push(CAT);fx(F,'dk',g,{c:CAT,t:'cat'});say(F,`الخونة نقلوا القطة السوداء إلى ${nm(F,g)}.`,'cat');big(F,'cat',nm(F,g),'صارت عنده القطة السوداء')}}
     const n=CARD.indexOf('night'),k=[...F.deck,...F.disc].filter(c=>c!==n&&c!==CAT);F.deck=[n,...shuf(k)];F.disc=[];F.sh=null;draw(F)};
@@ -116,7 +129,7 @@ const DR=(()=>{
     if(ph==='nc'){const c=L.find(u=>isC(F,u)&&F.in[u]);F.sh=c?F.in[c].v:null;return go(F,'ncz')}
     if(ph==='ncz'){if(F.sh)say(F,`الشايب حط درعه عند ${nm(F,F.sh)}.`,'fort');L.forEach(u=>mixUp(F.pl[u]));return go(F,'n2')}
     if(ph==='n2'){const cf=L.filter(u=>!safe(F,u)&&F.in[u]&&F.in[u].c>=0&&hid(F.pl[u]).length>1&&hid(F.pl[u]).includes(F.in[u].c)).map(u=>[u,F.in[u].c]),v=F.vic,s=!v?'none':F.sh===v?'sh':has(F.pl[v],'gun')?'gun':cf.some(x=>x[0]===v)?'cf':'';
-      F.res={cf:[],v:s==='none'?null:v,s};for(const [u,i] of cf){if(F.win)break;if(F.pl[u].al&&!F.pl[u].tr[i].r)show(F,u,i,null,1)}
+      L.forEach(u=>{if(safe(F,u)||hid(F.pl[u]).length<2)return;saw(F,cf.some(x=>x[0]===u)?'confess':'gamble',u,null,hid(F.pl[u]).length)});F.res={cf:[],v:s==='none'?null:v,s};for(const [u,i] of cf){if(F.win)break;if(F.pl[u].al&&!F.pl[u].tr[i].r)show(F,u,i,null,1)}
       if(!F.win){if(!s)die(F,v,'اغتالوه الخونة بالليل');else{say(F,s==='none'?'مرّت الليلة بسلام.':'الخونة حاولوا يغتالون، وما قدروا.','fort')}}if(!F.win)go(F,'res');return}
     if(ph==='heal')return cure(F,any(heals(F,F.hl)));
     if(ph==='res'){F.nx={k:'day'};return next(F)}};
@@ -128,6 +141,7 @@ const DR=(()=>{
     if(!elig(F,u,k,null,as).includes(a.t))return'ما تقدر تلعبها على هاللاعب.';if(two&&!elig(F,u,k,a.t).includes(a.t2))return'اختر لاعب ثاني.';const q=F.pl[a.t],z=two&&F.pl[a.t2];
     if(k==='pard'&&!q.blue.includes(a.b))return'اختر الورقة الزرقاء.';
     p.hand.splice(p.hand.indexOf(id),1);F.did=1;const N=K[k][0];fx(F,u,a.t,{c:id,t:K[k][1]==='r'||as?'hit':k});
+    if(['ali','fort','gun'].includes(k)&&!as)saw(F,'help',u,a.t);if(K[k][1]==='r'||as)saw(F,'acc',u,a.t,as?7:val(F,id,a.t));
     if(K[k][1]==='r'){q.red.push(id);say(F,`${p.n} حط ${N} على ${q.n}.`,'acc');hitT(F,u,a.t)}
     else if(as){q.red.push(id);say(F,`${p.n} لعب فزعته كأنها شاهد على ${q.n}.`,'acc');hitT(F,u,a.t)}
     else if(k==='ali'){burn(F,[id]);const o=q.red.filter(c=>val(F,c,a.t)===1).slice(0,3),h=q.red.find(c=>val(F,c,a.t)===3),r=o.length===3||h==null?o:[h];q.red=q.red.filter(c=>!r.includes(c));r.forEach(c=>fx(F,a.t,'dc',{c}));burn(F,r);say(F,`${p.n} فزع لـ${q.n} وخفف عنه الاتهامات.`,'ali')}
@@ -159,19 +173,56 @@ const DR=(()=>{
     pl:Object.fromEntries(F.ord.map(u=>{const p=F.pl[u];return[u,{n:p.n,ch:p.ch,al:p.al,red:p.red,blue:p.blue,skip:p.skip,hc:p.hand.length,u:p.u,tr:p.tr.map(t=>t.r?t.t:0),...(F.win?{ex:p.ex}:{})}]}))});
   const mine=(F,u)=>{const p=F.pl[u],e=p.al?eff(F,u):'',n=['dawn','n1'].includes(F.ph);return{s:F.s,hand:p.hand,tr:p.tr.map(t=>t.t),ex:p.ex,c:isC(F,u)?1:0,...(p.ex&&F.kn[u]?{kn:F.kn[u]}:{}),...(n&&p.ex?{mt:Object.fromEntries((F.kn[u]||[]).filter(x=>F.in[x]).map(x=>[x,F.in[x]]))}:{}),...(F.in[u]?{in:F.in[u]}:{}),...(p.got&&p.got.length?{got:p.got}:{}),...(F.ph==='swap'?{sw:F.sw[u]}:{}),...(F.see&&F.turn===u?{see:F.see}:{}),...(e==='scrap'&&F.turn===u&&p.u<2?{dis:F.disc.filter(c=>col(c)!=='k'&&c!==CAT)}:{}),...(F.opt?{opt:F.opt[u]}:{})}};
   const all=F=>({...Object.fromEntries(F.ord.map(u=>[u,{h:F.pl[u].hand,t:F.pl[u].tr.map(t=>t.t),e:F.pl[u].ex}])),_:{in:F.in,vic:F.vic}});
-  // a test player. it only uses what a person in its seat would know
-  const bot=(F,u)=>{const p=F.pl[u],s=F.s,L=live(F),me=p.ex,mates=me?(F.kn[u]||[]):[],foe=L.filter(x=>x!==u&&!mates.includes(x)),out=x=>F.pl[x].tr.some(t=>t.t==='k'&&t.r),hot=(l,f)=>{let b=null,m=-1e9;l.forEach(x=>{const v=f(x)+rnd()*3;if(v>m){m=v;b=x}});return b},want=x=>(me?mates.includes(x)?-9:1:out(x)?6:0)+tot(F,x)*.8;
+  // ---- a test player. it uses its own cards, what the table saw, and what it was shown at night; never anybody's hidden cards
+  const bot=(F,u)=>{const p=F.pl[u],s=F.s,L=live(F),m=mem(F,u),o=ob(F),tr=!!p.ex,mates=tr?L.filter(x=>x!==u&&((F.kn[u]||[]).includes(x)||outed(F,x)||m.sure[x])):[],oth=L.filter(x=>x!==u),foe=oth.filter(x=>!mates.includes(x)),h=x=>hid(F.pl[x]).length;
+    const best=(l,f,z=.5)=>{let b=null,v0=-1e9;l.forEach(x=>{const v=f(x)+rnd()*z;if(v>v0){v0=v;b=x}});return b},doubt=x=>(o.s[x]||0)*m.par+((o.gm||{})[x]||0)*m.gw+(m.g[x]||0)*m.gr+m.n[x];
+    // how likely a hidden traitor card sits with x, from the number still hidden and how x behaved
+    const left=F.ord.reduce((a,x)=>a+F.pl[x].tr.filter(t=>t.t==='k'&&!t.r).length,0)-p.tr.filter(t=>t.t==='k'&&!t.r).length,W=oth.map(x=>h(x)*Math.exp(doubt(x))),sum=W.reduce((a,b)=>a+b,0)||1,pk=x=>m.sure[x]>.3?Math.max(m.sure[x],.5):Math.min(.95,left*W[oth.indexOf(x)]/sum);
+    const small=L.length<=3,few=x=>m.few*(small?2.4:1)/h(x),near=x=>tot(F,x)/need(F,u,x);
+    // how much the rest of the village has shown it is clean: 0 at the start, near 1 when almost nothing is hidden
+    const R=oth.filter(x=>!outed(F,x)),clear=R.length?1-R.reduce((a,x)=>a+h(x)/F.pl[x].tr.length,0)/R.length:1;
+    // town: find the card, and if it does not seem to be anywhere else, go back to the known traitor and finish him. traitors: whoever is closest to leaving
+    const last=tr&&foe.length===1,want=x=>tr?(mates.includes(x)?-9:1.2*few(x)+1.6*near(x)+(F.pl[x].tr.some(t=>t.t==='c'&&t.r)?-.2:0)+(o.back===x?.9:0)+(last?5:0)):(1.5*pk(x)+3.2*pk(x)/h(x)+(small?1.5/h(x):0)+(outed(F,x)?.05+1.9*clear**1.5+(small?.6:0)+.5*few(x)*clear*2:.45*few(x)*Math.max(.2,pk(x)*2))+1.1*near(x)*Math.max(.25,pk(x)*1.6+(outed(F,x)?.5*clear:0)));
+    const trust=x=>tr?(mates.includes(x)?3:-1):-doubt(x)-(outed(F,x)?6:0)-2*pk(x),danger=x=>near(x)*2+1.5/h(x);
     switch(F.ph){case'char':return{s,v:rnd()*2|0};case'ready':case'swap':case'res':return{s};
-      case'dawn':return{s,v:any(L)};case'n1':{const v=any(foe.filter(x=>!F.pl[x].ex)),q=L.filter(x=>x!==v);return{s,v,...(F.pur?{}:{g:any(q)})}}case'nc':return{s,v:any(L.filter(x=>x!==u))};
-      case'n2':{const h=hid(p);return{s,c:!me&&h.length>2&&rnd()<.55?1:-1}}
-      case'pick':return{s,i:any(hid(F.pl[F.pk.tg]))};case'heal':{const l=heals(F,u),m=l.filter(x=>me?mates.includes(x):!out(x));return{s,v:any(m.length?m:l)}}
-      case'play':{const e=eff(F,u);if(F.see)return{s,k:'ord',g:[...F.see]};if(e==='seer'&&!p.u&&rnd()<.3)return{s,k:'see'};
-        if(e==='scrap'&&!F.did&&p.u<2&&rnd()<.4){const g=F.disc.filter(c=>col(c)!=='k'&&c!==CAT).sort((a,b)=>(K[CARD[b]][3]||0)-(K[CARD[a]][3]||0)).slice(0,2);if(g.length)return{s,k:'scrap',g}}
-        const go_=F.did||p.hand.length>3||rnd()<.35;if(go_)for(const c of shuf(p.hand)){const k=CARD[c];if(k==='storm'){if(rnd()<.4)return{s,k:'play',c};continue}const red=K[k][1]==='r',as=k==='ali'&&e==='help'&&rnd()<.6,l=elig(F,u,k,null,as);if(!l.length)continue;
-          if(red||as){const t=hot(l,want);if(want(t)<-5)continue;return{s,k:'play',c,t,as}}if(!red&&rnd()<.45)continue;
-          const good=['ali','fort','gun'].includes(k),pool=good?l.filter(x=>me?mates.includes(x):!out(x)):l.filter(x=>!mates.includes(x));if(!pool.length)continue;const t=good?any(pool):hot(pool,want);
-          if(k==='camel'||k==='rob'){const m=elig(F,u,k,t).filter(x=>!mates.includes(x)||k==='rob');if(!m.length)continue;return{s,k:'play',c,t,t2:any(m)}}return{s,k:'play',c,t,b:k==='pard'?any(F.pl[t].blue):null}}
-        return{s,k:F.did?'end':'draw'}}}return null};
+      case'dawn':{const f=mates.map(x=>F.in[x]&&F.in[x].v).find(Boolean);if(f&&rnd()<.8)return{s,v:f};return{s,v:rnd()<.16?any([u,...mates]):best(foe,x=>rnd(),1)}}
+      case'n1':{const T=L.filter(x=>!F.pl[x].ex),fo=k=>mates.map(x=>F.in[x]&&F.in[x][k]).find(Boolean),hits=x=>mates.concat(u).reduce((a,y)=>a+((o.acc[x]||{})[y]||0),0);
+        let v=fo('v');if(!v||rnd()<.15)v=best(T,x=>(has(F.pl[x],'gun')?-6:0)+.35*h(x)+.18*Math.min(9,hits(x))+(o.back===x?2.5:0)-(h(x)===1?.9:0),1.3);
+        const q=L.filter(x=>x!==v);let g=fo('g');if(!g||g===v)g=rnd()<.14?any(q.filter(x=>x===u||mates.includes(x)).concat(q[0])):best(q.filter(x=>!F.pl[x].ex).concat(q.length?[]:L),x=>1.4/h(x)+(eff(F,x)==='free'?-3:0),.8)||any(q);return{s,v,...(F.pur?{}:{g})}}
+      case'nc':return{s,v:best(oth,x=>.8*trust(x)+.25*h(x)+.12*Math.min(9,Object.values(o.acc[x]||{}).reduce((a,b)=>a+b,0))+(has(F.pl[x],'gun')?-4:0),1.6)};
+      case'n2':{const H=hid(p),k=H.filter(i=>p.tr[i].t==='k').length,c=H.some(i=>p.tr[i].t==='c');if(H.length<2)return{s,c:-1};
+        // a traitor who lost his card has nothing to hide and shows one to look clean; one who still has it usually prefers to gamble
+        let q=tr?(k?(H.length>3?.16:.05):.6):H.length===2?.12:.38+.4*m.bold;if(!tr&&c)q*=.6;if(!tr&&(o.s[u]||0)>1)q+=.25;return{s,c:rnd()<q?1:-1}}
+      case'pick':return{s,i:any(hid(F.pl[F.pk.tg]))};
+      case'heal':return{s,v:best(heals(F,u),x=>trust(x)+.8*danger(x),.6)};
+      case'play':return turnOf(F,u,{m,o,tr,mates,foe,oth,L,h,best,want,trust,danger,near,last,small,pk,outed:x=>outed(F,x)})}return null};
+  // one step of a turn: the best single thing to do now
+  const turnOf=(F,u,B)=>{const p=F.pl[u],s=F.s,e=eff(F,u),{m,tr,mates,foe,L,best,want,trust,danger,near}=B,H=p.hand,kc=k=>H.find(c=>CARD[c]===k),P=(c,t,x)=>({s,k:'play',c,t,...x}),done={s,k:F.did?'end':'draw'};
+    if(F.see){const w=c=>col(c)==='k'?9:CARD[c]==='ev'||CARD[c]==='wit'?0:3;return{s,k:'ord',g:[...F.see].sort((a,b)=>w(a)-w(b))}}
+    if(e==='seer'&&!p.u&&F.deck.length>4&&rnd()<.35)return{s,k:'see'};
+    const reds=H.filter(c=>col(c)==='r').sort((a,b)=>K[CARD[b]][3]-K[CARD[a]][3]),as=e==='help'?kc('ali'):null,T=elig(F,u,'acc'),pow=x=>reds.reduce((a,c)=>a+val(F,c,x),0)+(as!=null?7:0),fin=x=>tot(F,x)+pow(x)>=need(F,u,x);
+    // a target is kept for the whole turn, so the cards land on one person
+    let t=m.tn===F.s&&T.includes(m.tg)?m.tg:null;if(!t&&T.length){const G=T.filter(x=>want(x)>-5);t=G.length?best(G,x=>want(x)+(fin(x)?(tr?1.6:.9):0),tr?.7:.95):null;m.tg=t;m.tn=F.s;m.go=t&&(fin(t)||B.last||rnd()<m.agg+(H.length>4?.3:0)+(near(t)>.5?.25:0))?1:0}
+    // take a shield away first, if it is the only thing in the way
+    const pd=kc('pard');if(pd!=null){const w=elig(F,u,'pard'),z=w.map(x=>{const q=F.pl[x],f=q.blue.find(c=>CARD[c]==='fort'),g=q.blue.find(c=>CARD[c]==='gun'),c=q.blue.find(c=>CARD[c]==='cat'),l=q.blue.find(c=>CARD[c]==='link'),bad=want(x)>1.2;return f!=null&&bad&&pow(x)>2?[x,f,3]:g!=null&&tr&&bad?[x,g,1.5]:c!=null&&trust(x)>.6?[x,c,1.2]:l!=null&&trust(x)>.6?[x,l,1.8]:null}).filter(Boolean).sort((a,b)=>b[2]-a[2])[0];if(z&&rnd()<.75)return P(pd,z[0],{b:z[1]})}
+    // help: a friend about to be opened
+    const al=as==null?kc('ali'):null;if(al!=null){const x=elig(F,u,'ali').filter(x=>trust(x)>(tr?1:.35)&&tot(F,x)>=3);if(x.length&&rnd()<.8)return P(al,best(x,danger,.3))}
+    for(const k of ['fort','gun']){const c=kc(k);if(c!=null&&rnd()<.55){const x=elig(F,u,k).filter(x=>trust(x)>(tr?1:.5)&&!has(F.pl[x],k));if(x.length)return P(c,best(x,x=>trust(x)+danger(x),.6))}}
+    // the camel can finish somebody with accusations that are already on the table
+    const cm=kc('camel');if(cm!=null&&L.length>2){let b=null,v0=.9;elig(F,u,'camel').forEach(a=>elig(F,u,'camel',a).forEach(z=>{if(z===u||has(F.pl[z],'fort')&&0)return;const f=tot(F,a)+tot(F,z)>=need(F,u,z),v=(f&&tot(F,a)?2+want(z)*.6:0)+(trust(a)>.5?near(a)*1.6:0)-(trust(z)>.5?2:0);if(v>v0){v0=v;b=[a,z]}}));if(b&&rnd()<.85)return P(cm,b[0],{t2:b[1]})}
+    for(const k of ['fire','rob']){const c=kc(k);if(c==null||rnd()>.6)continue;const x=elig(F,u,k).filter(x=>F.pl[x].hand.length>=3&&want(x)>(tr?0:.9));if(!x.length)continue;const a=best(x,x=>F.pl[x].hand.length*.4+want(x)*.4,.4);if(k==='fire')return P(c,a);const z=elig(F,u,k,a).filter(x=>x!==u&&trust(x)>.2);if(z.length)return P(c,a,{t2:best(z,trust,.5)})}
+    const sk=kc('skip');if(sk!=null&&rnd()<.6){const x=elig(F,u,'skip').filter(x=>want(x)>(tr?0:.9)&&!F.pl[x].skip.length);if(x.length)return P(sk,best(x,x=>want(x)*.5+F.pl[x].hand.length*.3+(step(F,u,1)===x?.6:0),.5))}
+    const lk=kc('link');if(lk!=null){const x=elig(F,u,'link').filter(x=>want(x)>(tr?0:1.5));if(x.length&&rnd()<(tr?.7:.45))return P(lk,best(x,want,.4))}
+    const st=kc('storm');if(st!=null&&rnd()<.22)return P(st);
+    if(e==='scrap'&&!F.did&&p.u<2){const g=F.disc.filter(c=>col(c)==='r').sort((a,b)=>K[CARD[b]][3]-K[CARD[a]][3]).slice(0,2),v=g.reduce((a,c)=>a+K[CARD[c]][3],0);if(g.length===2&&(v>=4||rnd()<.25))return{s,k:'scrap',g}}
+    if(t&&m.go&&(reds.length||as!=null)){const miss=need(F,u,t)-tot(F,t);if(fin(t)){
+          // finish with as little as possible, so strong cards are not wasted
+          const one=reds.filter(c=>val(F,c,t)>=miss).pop();if(one!=null)return P(one,t);if(reds.length)return P(reds.find(c=>val(F,c,t)<=miss)??reds[0],t);if(as!=null)return P(as,t,{as:1})}
+        // a traitor alone on somebody looks bad; keep something back unless it is the last fight
+        else if(reds.length&&(B.last||H.length>2||rnd()<.5)){const c=[...reds].reverse()[0];if(!F.did||rnd()<.62||B.last)return P(c,t)}}
+    // now and then a traitor throws one light accusation at his own friend, to look honest
+    if(tr&&!B.last&&F.did===0&&rnd()<.05){const c=reds.find(c=>CARD[c]==='acc'),x=mates.filter(x=>T.includes(x)&&tot(F,x)<3&&B.h(x)>2);if(c!=null&&x.length)return P(c,any(x))}
+    return done};
   return{K,CARD,CH,TB,DUR,AUTO,SP,bot,TN,start,act,end,wait,pub,mine,all,live,step,eff,val,tot,need,elig,has,hid,col,kd,isC,safe,set rnd(f){rnd=f}};
 })();
 if(typeof module!=='undefined')module.exports=DR;
