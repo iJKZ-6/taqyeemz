@@ -14,7 +14,7 @@ home(){const on=online(),T=ashzT(),c=champs()[0],l=lead();return`<div class="her
 <div class="card onc"><h3>المتصلين الحين (${on.length})</h3><div class="onl">${on.map(x=>who(x.id,x.n,true,x.id!==N.uid&&x.rm?`<button class="x2" data-a="rgo" data-v="${esc(x.rm)}">ادخل رومه</button>`:'')).join('')}</div>${on.length<2?'<p class="small" style="margin-top:8px">أنت لحالك الحين. أرسل رابط الموقع للعيال.</p>':''}</div>
 <button class="evb" data-a="nav" data-v="hall">${mart('axin','slice')}<span><em>الحدث</em><b>مواجهة Ashz</b><small>${T.runs} محاولة، و${winsT(T.wins)}${c?`. البطل: ${esc(c.n)}`:'. الكرسي فاضي!'}</small></span></button>
 <h2 class="hh2">الألعاب</h2><div class="gms">${gart('garch',AU.art(),'الأرشيف','كورة 1 ضد 1، أو ضد بوت')}${gart('gdira',DU.art(),'ليلة الديرة','خونة ومحاكمات، من 4 إلى 12')}${gart('grate',mart('setup'),'كم التقييم؟',l?'المتصدر: '+esc(l.n):'كل واحد من جواله')}${gart('gone',oneArt,'العبوها على جهاز واحد','جوال واحد يدور بينكم')}</div>
-<p class="small ft">${DATA.length} لعبة، شفت منها ${S.used.length}. التقييمات من ميتاكريتك وممكن تتغير بنقطة أو نقطتين، والرسومات خاصة باللعبة. نحفظ إحصائيات اللعب عشان نطوره.</p><button class="nwo" data-a="news">آخر التحديثات</button>`},
+<p class="small ft">${DATA.length} لعبة، شفت منها ${S.used.length}. التقييمات من ميتاكريتك وممكن تتغير بنقطة أو نقطتين، والرسومات خاصة باللعبة. نحفظ إحصائيات اللعب عشان نطوره.</p><div class="row upl"><button class="nwo" data-a="news">آخر التحديثات</button><button class="nwo" data-a="upck">شيّك على تحديث جديد</button></div>`},
 hall(){CT.load();const L=ashzL(),T=ashzT(),W=L.filter(x=>x.wins),O=L.filter(x=>!x.wins),wd=x=>new Date(x).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'});
   const g={};AN.forEach((_,id)=>Object.entries(CT.of(id,'ax').g||{}).forEach(([k,v])=>plus(g,k,v)));const bad=Object.entries(g).filter(([k,v])=>DATA[k]&&v>1).sort((a,b)=>b[1]-a[1]).slice(0,5);
   return pgH('مواجهة Ashz')+`<button class="go" data-a="mode" data-v="axin">واجه Ashz</button>
@@ -86,7 +86,7 @@ gset(v){const[k,x]=v.split(',');S[k]=/^\d+$/.test(x)?+x:x;show(S.scr,1)},
 garm:(v,b)=>gopen('arch',b),grrm:(v,b)=>gopen('setup',b),gdrm:(v,b)=>gopen('dira',b),
 async gvs(id,b){await gopen('arch',b);if(RM.on())A.rcall(id)},
 trof(v){S.pf=v===N.me.n?'':v;show('tro')},tro_(){S.X=null;S.pf='';show('tro')},
-cmp(v){S.cmp=v;show('cmp');scrollTo(0,0)},wti(k){wear('ti',k)},
+async upck(v,b){b.disabled=true;b.textContent='نشيّك…';const x=await UP.look(2);if(b.isConnected){b.disabled=false;b.textContent='شيّك على تحديث جديد'}if(x===0)toast('عندك آخر نسخة ✅');else if(x<0)toast('ما قدرنا نشيّك. تأكد من النت.')},cmp(v){S.cmp=v;show('cmp');scrollTo(0,0)},wti(k){wear('ti',k)},
 async repc(){const t=repT()+(REP.length?'\n\n== بلاغات\n'+REP.map(x=>x[2]).join('\n'):'');try{await navigator.clipboard.writeText(t);toast('انتسخ التقرير. الصقه لي.')}catch(e){const r=document.createRange();r.selectNodeContents(app.querySelector('.rpt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('حددت لك النص، انسخه.')}},
 repd(v){N.quiet('set','rep/'+v,null);REP=REP.filter(([u,k])=>u+'/'+k!==v);show('rep',1)},
 arep(v,b){const W=AU.W;if(!W||W.ph!=='rev')return;b.disabled=true;b.textContent='وصل البلاغ';const x=W.sl[W.tg],D=ARC.D,g=W.gs[x.e];N.quiet('set','rep/'+N.uid+'/'+Date.now().toString(36),`${D.C[W.sl[0].v]} ${W.sl[1].v}: ${D.T[W.sl[2].v][0]} ${W.hs}-${W.as} ${D.T[W.sl[3].v][0]}، ${x.t==='g'?'هداف':'صانع'} الدقيقة ${g?g[1]:'؟'}: ${D.P[x.v]}`.slice(0,390));toast('شكراً! وصل البلاغ لصاحب الموقع.')}

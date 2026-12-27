@@ -8,7 +8,10 @@ const clean=v=>{if(v===null||typeof v!=='object')return v;const o={};let n=0;for
 const can=(c,op,p,v)=>{const A=c.uid?{uid:c.uid}:null,d=D.as(A);const r=op==='r'?d.read('/'+p):d.write('/'+p,v,undefined,Date.now());if(op==='w'&&r.allowed)D=r.newDatabase;if(!r.allowed)log.push([c.uid,op,p]);return r.allowed};
 const fire=()=>cl.forEach(c=>c.subs.forEach((s,id)=>{if(!can(c,'r',s.p)){c.send({ev:id,err:1});c.subs.delete(id);return}const j=JSON.stringify(val(s.p));if(j!==s.j){s.j=j;c.send({ev:id,v:JSON.parse(j)})}}));
 const raw=(p,v)=>{D=T.database(rules,(()=>{const r=val('')||{};const ks=p.split('/');let o=r;ks.slice(0,-1).forEach(k=>o=o[k]=o[k]||{});if(v===null)delete o[ks.at(-1)];else o[ks.at(-1)]=v;return clean(r)||{}})())};
+let ver=''; // a pretend version stamp, to test the update screen
 const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];if(u==='/__log'){s.end(JSON.stringify(log));return}if(u==='/__val'){s.end(JSON.stringify(val(decodeURIComponent(q.url.split('?')[1]||''))));return}
+  if(u==='/__v'){ver=q.url.split('?')[1]||'';return s.end('ok')}
+  if(ver&&(u==='/'||u==='/index.html')){if(ver==='down'){q.socket.destroy();return}s.setHeader('content-type','text/html;charset=utf-8');return s.end(fs.readFileSync(path.join(__dirname,'../site/index.html'),'utf8').replace(/((?:js|css)\/[a-z]+\.(?:js|css))"/g,'$1?v='+ver+'"'))}
   if(u==='/js/config.js'){s.setHeader('content-type','text/javascript');s.end('const FB=null,DEV=true;');return}
   const f=path.join(__dirname,'../site',u==='/'?'index.html':decodeURIComponent(u));if(!fs.existsSync(f)){s.statusCode=404;return s.end()}
   s.setHeader('content-type',{'.html':'text/html;charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webmanifest':'application/json'}[path.extname(f)]||'');s.end(fs.readFileSync(f))});
