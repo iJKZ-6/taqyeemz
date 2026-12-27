@@ -1,0 +1,8 @@
+const T=require('targaryen'),A=require('assert'),r=require('../database.rules.json');
+let D=T.database(r,{config:{owner:'o',invite:'xxxx'},users:{o:{n:'o',k:'o',at:1},a:{n:'a',k:'a',at:1},b:{n:'b',k:'b',at:1}},names:{o:'o',a:'a',b:'b'},ashz:{a:{n:'a',best:11,runs:93,wins:0,sw:0}},pro:{a:{nr:3,nb:10}}});
+const w=(u,p,v,ok,t)=>{const x=D.as(u&&{uid:u}).write('/'+p,v,undefined,Date.now());A.equal(x.allowed,ok,t||p+' '+JSON.stringify(v));if(x.allowed)D=x.newDatabase},rd=(u,p,ok)=>A.equal(D.as(u&&{uid:u}).read('/'+p).allowed,ok,'read '+p);
+w('a','ext/a/tb',94,false);w('a','ext/a/tb',93,true);w('a','ext/a/tb',92,false);w('b','ext/a/ta',5,false);w('a','ext/a/ta',6,true);w('a','pro/a/b1','t1',false);w('a','ext/a/ta',7,true);w('a','ext/a/ta',6,false);w('a','pro/a/b1','t1',true);w('a','pro/a/b2','t2',false);
+w('a','pro/a/b2','a1',false);w('a','ext/a/aw',1,true);w('a','pro/a/b2','a1',true);w('a','pro/a/b3','zz',false);w('a','pro/a/ti','gate',true);w('a','pro/a/ti','<b>',false);w('a','pro/a/bg','ember',true);w('a','pro/a/zz',1,false);w('a','ext/a/longkey',1,false);w('a','ext/a',null,false);
+w('a','an/a/ax','{}',true);w('b','an/a/ax','{}',false);w('a','an/a/ax','x'.repeat(20001),false);w('a','an/a/axx','{}',false);rd('b','an',true);rd('z','an',false);{const D0=T.database(r,{users:{a:{n:'a'}}});A.equal(D0.as(null).read('/ext').allowed,false)}
+w('a','rep/a/x1','hi',true);w('a','rep/a/x1','ho',false);w('b','rep/a/x2','hi',false);rd('b','rep',false);rd('o','rep',true);w('o','rep/a/x1',null,true);w('b','ext/b/tb',0,true);w('b','ext/b/ta',1,true);w('b','ashz/b',{n:'b',best:1,runs:1,wins:0,sw:0},true);
+console.log('rules ok');
