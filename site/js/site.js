@@ -1,15 +1,15 @@
 // تقييمز: the site around the game. Sign-in, menu, profiles, who is online, and the two records.
 let USERS={},PRES={},CONN=true,LINKED=false,INVC='';
 const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',3200)};
-const online=()=>Object.entries(PRES).filter(([id,p])=>p&&p.on&&USERS[id]).map(([id,p])=>({id,n:USERS[id].n,rm:p.rm})).sort((a,b)=>a.n.localeCompare(b.n,'ar'));
-const friends=()=>{const l=Object.values(USERS).map(u=>u.n).filter(n=>!S.names.some(x=>x.trim()===n)).slice(0,12);return l.length?`<div class="fr_"><span class="small">من حسابات الموقع:</span>${l.map(n=>`<button class="x2" data-a="addf" data-v="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`:''};
+const online=()=>Object.entries(PRES).filter(([id,p])=>p&&p.on&&USERS[id]&&isF(id)).map(([id,p])=>({id,n:USERS[id].n,rm:p.rm})).sort((a,b)=>a.n.localeCompare(b.n,'ar'));
+const friends=()=>{const l=[N.me.n,...frL().map(x=>x.n)].filter(n=>!S.names.some(x=>x.trim()===n)).slice(0,12);return l.length?`<div class="fr_"><span class="small">من أصدقائك:</span>${l.map(n=>`<button class="x2" data-a="addf" data-v="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`:''};
 const NI={home:'M4 15L16 5l12 10M7 13v14h18V13M13 27v-8h6v8',rooms:'M11 14a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 15a3.500 3.500 0 1 0 0-7M4 26c0-10 14-10 14 0M21 18c5 0 7 3 7 8',hall:'M7 5h18v3c0 9-3 13-9 13S7 17 7 8zM7 8H3c0 6 2 8 6 8M25 8h4c0 6-2 8-6 8M16 21v6M10 27h12',log:'M7 4h18v24H7zM12 11h8M12 16h8M12 21h5',tro:'M7 5h18v3c0 9-3 13-9 13S7 17 7 8zM7 8H3c0 6 2 8 6 8M25 8h4c0 6-2 8-6 8M16 21v6M10 27h12',prof:'M16 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM5 28c1-14 21-14 22 0'};
 const NV=()=>[RM.on()?['rooms','الروم']:['home','الرئيسية'],...(RM.on()?[]:[['rooms','الرومات']]),['tro','تروفي'],['prof','حسابي']];
-const PLAY=['cat','intro','pass','mods','modc','guess','talk','reveal','events','board','final','card','rcat','rwait','rtalk','rwatch','dira','arch','ax','axs','axl'];
+const PLAY=['tplay','cat','intro','pass','mods','modc','guess','talk','reveal','events','board','final','card','rcat','rwait','rtalk','rwatch','dira','arch','ax','axs','axl'];
 const HOST=['reveal','nextk','toboard','round','start','again','swap','tkq','tknext','tkrand','tkback'];
 function chrome(){const s=S.scr,b=document.body,play=PLAY.includes(s)||RM.on()&&['tg','rdisc','disc'].includes(s);b.classList.toggle('play',play);b.classList.toggle('site',!play);b.classList.toggle('dira',s==='dira');b.classList.toggle('arch',s==='arch');if(s==='home')NW.show();else NW.out();UP.show();if(s!=='dira'){const e=document.getElementById('dbn');if(e)e.hidden=true}
-  const cur={room:'rooms',rdisc:'rooms',setup:'home',disc:'home',tg:'home',axin:'home',hall:'home',log:'home',garch:'home',gdira:'home',grate:'home',gone:'home',logos:'home',cmp:'prof',rep:'prof'}[s]||s,nav=document.getElementById('nav');
-  nav.hidden=play;if(!play)nav.innerHTML=`<div class="brand">تقييمز</div>${NV().map(([k,n])=>`<button data-a="nav" data-v="${k}" ${cur===k?'aria-current="page"':''}><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="${NI[k]}"/></svg><span>${n}</span></button>`).join('')}<div class="nv"><b>${online().length}</b> متصل الحين</div>`;
+  const cur={room:'rooms',rdisc:'rooms',setup:'home',disc:'home',tg:'home',axin:'home',hall:'home',log:'home',garch:'home',gdira:'home',grate:'home',gone:'home',logos:'home',cmp:'prof',rep:'prof',pgm:'prof',gten:'home',tres:'home'}[s]||s,nav=document.getElementById('nav');
+  nav.hidden=play;if(!play)nav.innerHTML=`<div class="brand">تقييمز</div>${NV().map(([k,n])=>`<button data-a="nav" data-v="${k}" ${cur===k?'aria-current="page"':''}><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="${NI[k]}"/></svg><span>${n}</span>${k==='prof'&&reqL().length?`<i class="nbd">${reqL().length}</i>`:''}</button>`).join('')}<div class="nv"><b>${online().length}</b> متصل الحين</div>`;
   if(RM.on()){const h=RM.host();if(!h&&['reveal','events','board','talk','rtalk','final','intro','tg'].includes(s)){app.querySelectorAll('[data-a]').forEach(x=>HOST.includes(x.dataset.a)&&!x.closest('.row.sp:first-child .sq')&&x.remove());
       if(s!=='intro'&&s!=='tg'){const e=app.querySelector('.end');if(e&&!e.querySelector('.wl'))e.insertAdjacentHTML('afterbegin',`<p class="wl">${s==='final'?'الرئيس يقدر يبدأ قيم ثاني، ويفتح عندك لحاله.':'الرئيس '+esc(RM.hostName())+' يكمّل، وتتحرك الشاشة عند الكل.'}</p>`)}}
     const nx=document.getElementById('next');if(nx)nx.textContent='أرسل أرقامي';
@@ -21,18 +21,18 @@ function chrome(){const s=S.scr,b=document.body,play=PLAY.includes(s)||RM.on()&&
   else if(RM.on()&&['hall','log','prof','tro','cmp','rep'].includes(s))t=`<span>أنت في روم <b class="ltr">${RM.code()}</b></span><button class="x2" data-a="rback">ارجع للروم</button>`;
   bar.innerHTML=t;bar.hidden=!t}
 // ---------- screens
-const gname=x=>`<button class="lk_" data-a="pf" data-v="${esc(x)}">${esc(x)}</button>`;
-const lrow=(i,n,sm,v)=>`<div class="lr${pc(n)}">${plt(n)}<span class="n">${i}</span><div class="nm_">${ava(n,'sm')}<div>${UID.has(n)?gname(n):`<b>${esc(n)}</b>`}${badge(n)}<small>${sm}</small></div></div><span class="wn">${v}</span></div>`;
+const gname=(x,k)=>`<button class="lk_" data-a="${k?'pgm':'pf'}" data-v="${k?k+',':''}${esc(x)}">${esc(x)}</button>`;
+const lrow=(i,n,sm,v,k)=>`<div class="lr${pc(n)}">${plt(n)}<span class="n">${i}</span><div class="nm_">${ava(n,'sm')}<div>${UID.has(n)?gname(n,k):`<b>${esc(n)}</b>`}${badge(n)}<small>${sm}</small></div></div><span class="wn">${v}</span></div>`;
 const champs=()=>[...XP.values()].filter(x=>x.wins>0).sort((a,b)=>b.wins-a.wins||(a.first||9e15)-(b.first||9e15));
 const timesT=n=>n===1?'مرة وحدة':n===2?'مرتين':n<11?n+' مرات':n+' مرة';
 Object.assign(V,{
-log(){const L=stand(),k=lead(),R=[...LGs().values()].sort((a,b)=>b.at-a.at),can=true;return `<div class="row sp"><h1 class="pt_">سجل الشلة</h1>${S.ret==='final'&&S.G?'<button data-a="leave">رجوع</button>':RM.on()?'':'<button data-a="nav" data-v="grate">رجوع</button>'}</div>${!R.length?`<div class="mid"><h2>ما فيه ولا قيم للحين</h2><p>أول ما تخلصون قيم فيه لاعبين أو أكثر، ينكتب هنا مين فاز.</p></div>`:`<div class="goldb"><span style="font-size:16px">${k?'المتصدر':'ما فيه متصدر'}</span>${k?`<div class="big" style="font-size:46px">${esc(k.n)}</div>${winT(k.c)}`:''}</div>
+log(){const L=stand(),k=lead(),R=[...LGs().values()].sort((a,b)=>b.at-a.at),can=true;return `<div class="pgh">${S.ret!=='final'&&NAVI.has()?bkB:''}<h1 class="pt_">سجل الشلة</h1>${S.ret==='final'&&S.G?'<button data-a="leave">رجوع</button>':''}</div>${!R.length?`<div class="mid"><h2>ما فيه ولا قيم للحين</h2><p>أول ما تخلصون قيم فيه لاعبين أو أكثر، ينكتب هنا مين فاز.</p></div>`:`<div class="goldb"><span style="font-size:16px">${k?'المتصدر':'ما فيه متصدر'}</span>${k?`<div class="big" style="font-size:46px">${esc(k.n)}</div>${winT(k.c)}`:''}</div>
 <div class="hg two"><div class="card"><h3>الترتيب</h3>${L.map((x,i)=>lrow(i+1,x.n,`${x.g} ${x.g>2&&x.g<11?'قيمات':'قيم'} · صح بالضبط ${x.x}${x.s>1?' · فايز '+x.s+' ورا بعض':''}`,`<b>${x.w}</b> فوز`)).join('')}</div>
 <div class="card"><h3>القيمات</h3>${R.slice(0,20).map(x=>`<div class="lr"><div style="grid-column:1/3"><b>${x.p.filter(p=>p.w).map(p=>esc(p.n)).join(' و ')}</b><small>${new Date(+x.at||0).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})} · ${x.k==='arch'?`الأرشيف · ${x.p.map(p=>esc(p.n)+' '+(+p.t||0)).join('، ')}`:x.k==='dira'?`ليلة الديرة، ${x.v==='t'?'فازوا المسالمين':'فازوا الخونة'} · ${x.p.map(p=>esc(p.n)).join('، ')}`:`${+x.r||0} جولات${x.tm?' · فرق':''} · ${x.p.map(p=>esc(p.n)+' '+(+p.t||0)).join('، ')}`}</small></div>${can?`<button class="pm" style="width:44px;height:44px;font-size:20px" data-a="rm" data-v="${esc(x.id)}" aria-label="احذف هذا القيم">×</button>`:''}</div>`).join('')}</div></div>${can?'<div class="end"><button data-a="lzero">صفّر السجل: شلة جديدة أو يوم جديد</button></div>':''}`}<p class="small ft">كل قيم تلعبونه، في روم أو على جهاز واحد، ينحفظ هنا في حسابك حتى لو انقفل الروم. التصفير يمسحه عندك أنت بس.</p>`}
 });
 Object.assign(A,{
-nav(v){S.pf='';if(v==='rooms'&&RM.on())return RM.back();if(v==='log')S.ret='';S.G=RM.on()?S.G:null;S.X=null;show(v)},
-pf(v){S.pf=v;show('prof')},
+nav(v){S.pf='';if(NAVI.ROOT.includes(v))NAVI.clear();if(v==='rep')CT.load(1);if(v==='rooms'&&RM.on())return RM.back();if(v==='log')S.ret='';S.G=RM.on()?S.G:null;S.X=null;show(v)},
+pf(v){S.pf=v===N.me.n?'':v;show('prof')},
 rgo:async v=>{const x=await RM.join(v);if(x)toast(x)},
 addf(v){const i=S.names.findIndex(n=>!n.trim());if(i>=0)S.names[i]=v;else if(S.names.length<MAX)S.names.push(v);show(S.scr,1)},
 lzero(v,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='أكيد؟ يروح السجل كله. اضغط مرة ثانية';return}LG.clear();lsave();S.zero=Date.now();N.quiet('set','me/'+N.uid+'/zero',S.zero);N.quiet('set','me/'+N.uid+'/log',null);show('log');toast('تصفّر السجل. بداية جديدة.')},
@@ -53,6 +53,7 @@ const body={load:'<h2>لحظة…</h2><p>نجهز لك الجلسة.</p>',
  out:`<h2>سجّل دخولك</h2><p>بحساب قوقل، بدون كلمة سر جديدة. ما يطلع للشلة إلا اليوزر اللي تختاره، وإيميلك ما نعرضه لأحد.</p><button class="gg" data-a="glogin">${G_I}<span>الدخول بحساب قوقل</span></button><p class="er" role="alert">${esc(N.err)}</p>`,
  owner:frm('owner','أول واحد يدخل هو صاحب الموقع','اختر كود دعوة ترسله للعيال. محد يدخل الموقع بدونه، وتقدر تغيّره بعدين من حسابك.','كود الدعوة، مثلاً shella-2027','اعتمد الكود',ot),
  invite:frm('invite','معك كود الدعوة؟','الموقع خاص بالشلة. خذ الكود من صاحب الموقع، وتكتبه مرة وحدة بس.','كود الدعوة','ادخل',ot),
+ ban:'<h2>ما تقدر تدخل</h2><p>صاحب الموقع وقّف حسابك. كلّمه إذا فيه غلط.</p>'+ot,
  name:frm('name','اختر يوزرك','هذا اسمك في اللعبة والسجلات، ولك لحالك. ما يتكرر وما يتغير، فاختره زين.','مثلاً محمد_7','هذا يوزري',ot)}[s];
 document.body.className='site gt';document.body.style.background='';document.documentElement.dataset.st='classic';app.dataset.scr='gate';document.getElementById('nav').hidden=true;document.getElementById('bar').hidden=true;document.getElementById('deco').innerHTML='';
 app.innerHTML=`<div class="ga"><div class="gart">${scene('classic','g')}<div class="gt_"><h1>تقييمز</h1><p>خمّن تقييم الألعاب، وواجه الشلة.</p></div></div><div class="gb">${step?`<div class="stp" aria-label="الخطوة ${step} من 2"><i class="f"></i><i class="${step>1?'f':''}"></i></div>`:''}${body}</div></div>`;const i=document.getElementById('gi');if(i&&matchMedia('(min-width:900px)').matches)i.focus()};
@@ -66,7 +67,7 @@ addEventListener('keydown',e=>{if(e.target.closest('input,textarea,button,summar
   if(S.scr==='ax'&&e.key==='ArrowRight')c('.duo button:first-child');else if(S.scr==='ax'&&e.key==='ArrowLeft')c('.duo button:last-child');else if(e.key==='Enter')c('.go:not([hidden])')});
 addEventListener('hashchange',()=>{const m=/^#room-(\w{4})$/.exec(location.hash);if(m&&LINKED){history.replaceState(null,'',location.pathname+location.search);A.rgo(m[1])}});
 // ---------- start
-const soft=()=>{CT.check();if(['home','rooms','room','hall','rwait','log','garch','grate','tro'].includes(S.scr)&&!DU.U.book&&(S.scr!=='rwait'||S.G)&&!(document.activeElement&&document.activeElement.tagName==='INPUT')&&!app.querySelector('[data-ok]')){const y=scrollY;draw();scrollTo(0,y)}else if(LINKED)chrome()};
+const soft=()=>{CT.check();if(['home','rooms','room','hall','rwait','log','garch','grate','tro','gten'].includes(S.scr)&&!DU.U.book&&(S.scr!=='rwait'||S.G)&&!(document.activeElement&&document.activeElement.tagName==='INPUT')&&!app.querySelector('[data-ok]')){const y=scrollY;draw();scrollTo(0,y)}else if(LINKED)chrome()};
 async function enterSite(){if(LINKED)return;
   let mine=null;try{mine=localStorage.getItem(KEY+'-uid');if(mine!==N.uid){[KEY,LK,TKK,XK,KEY+'-room'].forEach(k=>localStorage.removeItem(k));LG.clear();TK.clear();XP.clear();localStorage.setItem(KEY+'-uid',N.uid)}}catch(e){}
   let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -82,15 +83,15 @@ async function enterSite(){if(LINKED)return;
   const uids=()=>{UID.clear();Object.entries(USERS).forEach(([id,u])=>UID.set(u.n,id))};uids();
   if(N.owner)N.get('config/invite').then(v=>INVC=v||'').catch(()=>{});
   N.on('users',v=>{USERS=v||{};uids();soft()});
-  N.on('pro',v=>{PRO.clear();Object.entries(v||{}).forEach(([k,x])=>PRO.set(k,x));CT.mark('pro');soft()});N.on('ext',v=>{EX.clear();Object.entries(v||{}).forEach(([k,x])=>EX.set(k,x));CT.mark('ext');soft()},()=>{});if(N.owner)N.on('rep',v=>{REP=Object.entries(v||{}).flatMap(([u,o])=>Object.entries(o||{}).map(([k,x])=>[u,k,String(x)]));if(S.scr==='rep')draw()},()=>{});N.on('avatars',v=>{AV.clear();Object.entries(v||{}).forEach(([k,x])=>AV.set(k,x));soft()});N.on('presence',v=>{PRES=v||{};soft()});
+  N.on('pro',v=>{PRO.clear();Object.entries(v||{}).forEach(([k,x])=>PRO.set(k,x));CT.mark('pro');soft()});N.on('ext',v=>{EX.clear();Object.entries(v||{}).forEach(([k,x])=>EX.set(k,x));CT.mark('ext');soft()},()=>{});N.on('ten',v=>{TENB.clear();Object.entries(v||{}).forEach(([k,x])=>TENB.set(k,x));soft()},()=>{});FRD.wire();if(N.owner)N.on('rep',v=>{REP=Object.entries(v||{}).flatMap(([u,o])=>Object.entries(o||{}).map(([k,x])=>[u,k,String(x)]));if(S.scr==='rep')draw()},()=>{});N.on('avatars',v=>{AV.clear();Object.entries(v||{}).forEach(([k,x])=>AV.set(k,x));soft()});N.on('presence',v=>{PRES=v||{};soft()});
   N.on('ashz',v=>{XP.clear();Object.values(v||{}).forEach(x=>x&&x.n&&XP.set(x.n,x));xsave();CT.mark('ashz');soft()});
-  N.on('invites/'+N.uid,v=>{if(!v)return;const l=Object.entries(v).sort((a,b)=>b[1].at-a[1].at)[0];if(Object.keys(v).length)Object.keys(v).forEach(k=>N.quiet('set','invites/'+N.uid+'/'+k,null));if(Date.now()-l[1].at<6e5&&l[1].c!==RM.code()){INV=l[1];invDraw();sfx('gold')}});
+  N.on('invites/'+N.uid,v=>{if(!v)return;const l=Object.entries(v).sort((a,b)=>b[1].at-a[1].at)[0];if(Object.keys(v).length)Object.keys(v).forEach(k=>N.quiet('set','invites/'+N.uid+'/'+k,null));if(Date.now()-l[1].at<6e5&&l[1].c!==RM.code()&&isF(l[0])){INV=l[1];invDraw();sfx('gold')}});
   N.conn(on=>{CONN=on;if(on){N.bye('presence/'+N.uid,{on:false,at:N.TS}).catch(()=>{});N.quiet('set','presence/'+N.uid,{on:true,at:N.TS,rm:RM.code()||null})}RM.conn(on);chrome()});
   if(N.owner)backup();
   RM.resume()}
 // the owner's visit keeps one dated copy of everybody's points, for the last 14 days
-async function backup(){try{const d=new Date().toLocaleDateString('en-CA'),b=await N.get('backup')||{};if(b[d])return;const [a,p,u,e]=await Promise.all(['ashz','pro','users','ext'].map(x=>N.get(x)));if(!u)return;
-  await N.set('backup/'+d,{at:N.TS,data:JSON.stringify({ashz:a,pro:p,users:u,ext:e})});for(const k of Object.keys(b).sort().slice(0,-13))await N.set('backup/'+k,null)}catch(e){}}
+async function backup(){try{const d=new Date().toLocaleDateString('en-CA'),b=await N.get('backup')||{};if(b[d])return;const [a,p,u,e,t]=await Promise.all(['ashz','pro','users','ext','ten'].map(x=>N.get(x)));if(!u)return;
+  await N.set('backup/'+d,{at:N.TS,data:JSON.stringify({ashz:a,pro:p,users:u,ext:e,ten:t})});for(const k of Object.keys(b).sort().slice(0,-13))await N.set('backup/'+k,null)}catch(e){}}
 const RMSAVED=()=>{try{return localStorage.getItem(KEY+'-room')||/^#room-/.test(location.hash)}catch(e){return false}};
 let READY=false;N.onstate=()=>{if(N.state==='ok'&&READY)enterSite();else if(!LINKED)gate();else if(N.state==='out')location.reload()};
 gate();

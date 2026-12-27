@@ -36,7 +36,7 @@ const N=(()=>{
   n.bad=s=>{s=s.trim();if([...s].length<3)return'اليوزر قصير. أقل شي 3 حروف.';if([...s].length>14)return'اليوزر طويل. أكثر شي 14 حرف.';if(!/^[\u0621-\u064aA-Za-z0-9_\u0660-\u0669]+$/.test(s))return'استخدم حروف عربية أو إنجليزية وأرقام و _ بس، بدون مسافات.';return''};
   const set=(s,e)=>{n.state=s;n.err=e||'';n.onstate&&n.onstate()};
   const next=async()=>{try{
-    const own=await n.get('config/owner');n.owner=own===n.uid;
+    const own=await n.get('config/owner');n.own=own;n.owner=own===n.uid;if(await n.get('ban/'+n.uid).catch(()=>null))return set('ban');
     if(!own)return set('owner');
     if(n.owner&&!(await n.get('config/invite')))return set('owner');
     if(!(await n.get('members/'+n.uid)))return set('invite');

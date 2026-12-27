@@ -81,10 +81,10 @@ const fresh=()=>({v:5,team:false,streak:true,names:[''],near:true,rounds:5,mods:
 let S=fresh(),armed=false,opn={},tm=0,evT=[];
 const load=d=>{if(d&&Array.isArray(d.names)&&d.scr){S=Object.assign(fresh(),d);if(!ST[S.st])S.st='classic';S.mods=Object.assign(fresh().mods,d.mods);
   if(d.v!==5||(S.G&&!S.G.turns)){S.v=5;S.G=null;S.scr='home'}}
-  if(['guess','mods','modc'].includes(S.scr)){S.scr='pass';S.G.cur=null}
+  if(S.scr==='tplay'&&(!S.tn_||S.tn_.done===1)||S.scr==='tres'&&!S.tn_)S.scr='home';if(['guess','mods','modc'].includes(S.scr)){S.scr='pass';S.G.cur=null}
   if(S.scr==='reveal')S.G.anim=false;if(S.scr==='events')S.G.shown=99;if(S.scr==='card'||S.scr==='log')S.scr=S.G?'final':'home';if(/^ax[sl]?$/.test(S.scr)&&!S.X||!V[S.scr]||S.scr==='tg'&&!DATA[S.tg]||!S.G&&['cat','intro','pass','mods','modc','guess','talk','reveal','events','board','final'].includes(S.scr))S.scr='home';draw()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const show=(scr,keep)=>{S.scr=scr;armed=false;save();draw();if(!keep)scrollTo(0,0)};
+const show=(scr,keep)=>{if(!keep)NAVI.to(scr);S.scr=scr;armed=false;save();draw();if(!keep)scrollTo(0,0)};
 const PI=()=>S.G.order[S.G.turn],P=()=>S.G.turns[PI()].u,PN=()=>S.G.turns[PI()].n;
 const TN=['الصقور','الذيابة','النمور','العقارب','الأسود'];
 const teams=()=>{const a=S.names.map((n,i)=>n.trim()||'لاعب '+(i+1)),o=[];for(let i=0;i<a.length;i+=2)o.push(a.slice(i,i+2));if(o.length>1&&o.at(-1).length<2)o.at(-2).push(...o.pop());return o};
@@ -192,14 +192,15 @@ let raf=0;const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function draw(){
   app.dataset.scr=S.scr;
   cancelAnimationFrame(raf);clearInterval(tm);evT.forEach(clearTimeout);evT=[];
-  const ax=/^(ax|prof|tro|cmp|hall|rep)/.test(S.scr),pl=['pass','mods','modc','guess'].includes(S.scr),fin=S.scr==='final',de=document.documentElement,pan=document.querySelector('.styles')?.scrollLeft;
-  de.dataset.st=S.st;document.body.className=ax?'ax':pl||fin?'pl':'';document.body.style.background=ax?(S.scr==='ax'?zone(S.X.step).bg:'#1f0a11'):pl?COL[P()]:fin?COL[rank()[0].i]:'';
-  document.getElementById('deco').innerHTML=S.scr==='ax'&&S.X.step>9?dread(S.X.step):S.scr==='home'||S.scr==='card'||ax?'':`<svg viewBox="0 0 320 196" preserveAspectRatio="xMidYMax slice">${ST[S.st].deco()}</svg>`;
+  const ax=/^(ax|prof|tro|cmp|hall|rep|pgm)/.test(S.scr),pl=['pass','mods','modc','guess'].includes(S.scr),fin=S.scr==='final',de=document.documentElement,pan=document.querySelector('.styles')?.scrollLeft;
+  de.dataset.st=S.st;const tn=/^(gten|tplay|tres)$/.test(S.scr);document.body.className=ax?'ax':tn?'ten':pl||fin?'pl':'';document.body.style.background=ax?(S.scr==='ax'?zone(S.X.step).bg:'#1f0a11'):pl?COL[P()]:fin?COL[rank()[0].i]:tn?'#1b2450':'';
+  document.getElementById('deco').innerHTML=S.scr==='ax'&&S.X.step>9?dread(S.X.step):S.scr==='home'||S.scr==='card'||ax||tn?'':`<svg viewBox="0 0 320 196" preserveAspectRatio="xMidYMax slice">${ST[S.st].deco()}</svg>`;
   app.innerHTML=V[S.scr]();
   if(pan!=null&&document.querySelector('.styles'))document.querySelector('.styles').scrollLeft=pan;
   if(S.scr==='reveal'&&S.G.anim)count();if(S.scr==='card')runCard();if(ax)axDraw();
   if(S.scr==='events'&&S.G.shown<S.G.ev.length)runEv();
   if(S.scr==='guess'&&S.G.timer)clock();
+  if(S.scr==='tplay')TN10.drawn();if(S.scr==='tres')TN10.resDrawn();
   chrome();
 }
 function clock(){
@@ -353,7 +354,7 @@ const names_=()=>N.me?[N.me.n]:[];
 const axScene=(k,btns,sub='')=>`<div class="axs ${k}"><svg viewBox="0 0 360 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SC[k]()}</svg></div><div class="axt ${k}"><h2>${STORY[k].h}</h2><p>${STORY[k].p}</p>${sub}</div><div class="end axe ${k}">${btns}</div>`;
 Object.assign(V,{
 axin(){const sel=S.xn&&names_().includes(S.xn)?S.xn:names_()[0]||'';const x=xget(sel);
-return `<div class="row sp"><button data-a="axhome">رجوع</button>${snd()}</div>`+axScene('s0',`<button class="go" data-a="axgo" ${sel?'':'disabled'}>ابدأ الصعود</button><button data-a="tro_">تروفياتي</button><details class="demo"><summary>تجربة: شوف المشاهد بدون لعب<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['s10','الدرجة 10'],['s20','الدرجة 20'],['s25','الدرجة 25'],['s30','الفوز'],['s30b','الفوز بالدرع'],['l0','خسارة تحت 10'],['l1','خسارة تحت 20'],['l2','خسارة تحت 25'],['l3','خسارة المواجهة']].map(([k,n])=>`<button data-a="axdemo" data-v="${k}">${n}</button>`).join('')}</div></details>`,
+return `<div class="row sp">${bkB}${snd()}</div>`+axScene('s0',`<button class="go" data-a="axgo" ${sel?'':'disabled'}>ابدأ الصعود</button><button data-a="tro_">تروفياتي</button><details class="demo"><summary>تجربة: شوف المشاهد بدون لعب<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['s10','الدرجة 10'],['s20','الدرجة 20'],['s25','الدرجة 25'],['s30','الفوز'],['s30b','الفوز بالدرع'],['l0','خسارة تحت 10'],['l1','خسارة تحت 20'],['l2','خسارة تحت 25'],['l3','خسارة المواجهة']].map(([k,n])=>`<button data-a="axdemo" data-v="${k}">${n}</button>`).join('')}</div></details>`,
 `<div class="shc" role="group" aria-label="اختر طريقة الصعود"><button data-a="axsh" data-v="" class="${S.xsh?'':'on'}" aria-pressed="${!S.xsh}"><b>بدون درع</b><small>غلطة وحدة وتنتهي. للفايز التاج وكل الغنايم.</small></button><button data-a="axsh" data-v="1" class="${S.xsh?'on':''}" aria-pressed="${!!S.xsh}"><b>بدرع واحد</b><small>يحميك من أول غلطة. للفايز سيف Ashz فقط.</small></button></div><div class="who"><p class="small">${x.wins?'هزمت Ashz '+(x.wins===1?'مرة':x.wins+' مرات')+'. وللحين يتذكرك.':x.runs?`أعلى درجة وصلتها: ${x.best} من 30 · محاولاتك: ${x.runs}`:'أول محاولة لك. حظ موفق، بتحتاجه.'}</p></div>`)},
 ax(){const X=S.X,n=X.step,z=zone(n),g=X.cur.map(i=>DATA[i]),done=X.pick!=null,hi=g[0].s>g[1].s?0:1;
 return `<div class="row sp" style="flex-wrap:nowrap"><div><b style="font-size:20px">${z.n}</b><div class="small">${esc(X.n)}</div></div><div class="row" style="flex:none;gap:6px;flex-wrap:nowrap">${X.sh?`<span class="shd" title="درعك معك">${mic('shield')}</span>`:''}${snd()}<button class="x2" data-a="axquit">انسحب</button></div></div>
@@ -412,7 +413,7 @@ const MD=[
 ['disc','نقاشات الألعاب','النقاد ضد اللاعبين. مين معه حق؟ سوالف بدون نقاط.','أي عدد','#0f7f78','#fff','<path d="M18 24h132c10 0 16 6 16 16v44c0 10-6 16-16 16H78l-30 26 4-26H34c-10 0-16-6-16-16z" fill="#ffcb2e"/><text x="92" y="82" text-anchor="middle" font-family="Lalezar" font-size="50" fill="#1c1426">86</text><path d="M136 78h132c10 0 16 6 16 16v40c0 10-6 16-16 16h-18l6 24-30-24h-90c-10 0-16-6-16-16V94c0-10 6-16 16-16z" fill="#ff6a4a"/><text x="202" y="134" text-anchor="middle" font-family="Lalezar" font-size="46" fill="#fff">2.6</text>'],
 ['','نقاشات الأنمي','','','#5a3d8a','#fff','<circle cx="150" cy="90" r="62" fill="#ff8fb4"/><path d="M96 150c-6-60 10-104 54-104s60 44 54 104l-14-34-10 20-14-30-16 26-16-28-12 30-12-18z" fill="#2a1a4a"/>'],
 ['','نقاشات الأفلام والمسلسلات','','','#4a4a55','#fff','<path d="M60 62h180v100H60z" fill="#1c1426"/><path d="M60 62l12-34 176 0-8 34z" fill="#fffaf0"/><path d="M92 28l-14 34h28l14-34zM148 28l-14 34h28l14-34zM204 28l-14 34h28l14-34z" fill="#1c1426"/>']];
-const modeHead=(k,how,n)=>{const m=MD.find(x=>x[0]===k);return `<div class="row sp"><button data-a="home">رجوع</button>${snd()}</div><div class="mh" style="background:${m[4]};color:${m[5]}"><svg viewBox="0 0 300 170" aria-hidden="true">${m[6]}</svg></div><div><div class="row"><h1 style="font-size:46px">${m[1]}</h1>${n||''}</div><p style="font-size:18px">${how}</p><p style="margin-top:6px"><b>${m[3]}</b></p></div>`};
+const modeHead=(k,how,n)=>{const m=MD.find(x=>x[0]===k);return `<div class="row sp">${bkB}${snd()}</div><div class="mh" style="background:${m[4]};color:${m[5]}"><svg viewBox="0 0 300 170" aria-hidden="true">${m[6]}</svg></div><div><div class="row"><h1 style="font-size:46px">${m[1]}</h1>${n||''}</div><p style="font-size:18px">${how}</p><p style="margin-top:6px"><b>${m[3]}</b></p></div>`};
 const namesCard=()=>`<div class="card"><h3>مين المشاركين؟ (${S.names.length} من ${MAX})</h3><div class="names">${S.names.map((n,i)=>`<div><span class="dot" style="background:${COL[i]}"></span><input id="n${i}" data-n="${i}" maxlength="16" value="${esc(n)}" placeholder="اسم اللاعب" aria-label="اسم اللاعب ${i+1}" autocomplete="off"><button data-a="del" data-v="${i}" aria-label="حذف اللاعب ${i+1}" ${S.names.length<2?'disabled':''}>×</button></div>`).join('')}</div><button data-a="add" style="width:100%" ${S.names.length>=MAX?'disabled':''}>+ أضف لاعب</button>${friends()}</div>`;
 const tgl=(a,h,p,on)=>`<div class="tg"><div><h3>${h}</h3><p class="small">${p}</p></div><button data-a="${a}" aria-pressed="${!!on}" class="${on?'on':''}">${on?'شغال':'مطفي'}</button></div>`;
 const foot='<p class="small" style="text-align:center">صح: 3 نقاط · فارق 1: نقطتين · فارق 2 أو 3: نقطة</p>';
