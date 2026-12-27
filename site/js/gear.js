@@ -65,12 +65,11 @@ const wear=(s,k)=>{const p={[s]:k||null};PRO.set(N.uid,{...(PRO.get(N.uid)||{}),
 Object.assign(A,{
 wbg(k){wear('bg',pro(N.me.n).bg===k?'':k)},wfr(k){wear('fr',pro(N.me.n).fr===k?'':k)},
 wbd(k){const o=pro(N.me.n),s=['b1','b2','b3'],h=s.find(x=>o[x]===k);if(h)return wear(h,'');const e=s.find(x=>!o[x]);if(!e)return toast('تقدر تلبس 3 شارات بس. شيل واحد أول.');wear(e,k)},
-gtab(v){S.gt=v;show('prof',1)},
-avrm(){AV.delete(N.uid);N.quiet('set','avatars/'+N.uid,null);show('prof',1)}});
+avrm(){AV.delete(N.uid);N.quiet('set','avatars/'+N.uid,null);show(S.scr,1)}});
 app.addEventListener('change',async e=>{if(e.target.id!=='avf')return;const f=e.target.files[0];if(!f)return;toast('نجهز الصورة…');
   try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const s=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,192,192);
     x.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2.6,s,s,0,0,192,192);URL.revokeObjectURL(u);let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>38000&&q>.3)d=c.toDataURL('image/jpeg',q-=.1);
-    await N.set('avatars/'+N.uid,d);AV.set(N.uid,d);show('prof',1);toast('تغيّرت صورتك.')}catch(q){toast('ما قدرنا نحفظ الصورة. جرب صورة ثانية.')}});
+    await N.set('avatars/'+N.uid,d);AV.set(N.uid,d);show(S.scr,1);toast('تغيّرت صورتك.')}catch(q){toast('ما قدرنا نحفظ الصورة. جرب صورة ثانية.')}});
 // ---- the profile
 const pbar=(o,t)=>{const h=t.q==='any'?o.wins+o.sw:o[t.q];return t.v>1?`<span class="pgb"><i style="width:${Math.min(100,h/t.v*100)}%"></i></span><small class="ltr">${Math.min(h,t.v)} / ${t.v}</small>`:''};
 const card_=(o,t,a,on,art,mine)=>{const g=got(o,t);return `<button class="gr ${g?'':'lk'} ${on?'on':''}" ${mine&&g?`data-a="${a}" data-v="${t.k}" aria-pressed="${!!on}"`:'disabled'}>${art}<b>${t.n}</b><small>${g?(mine?(on?'ملبوس':'البسه'):'عنده'):need(t.q,t.v)}</small>${g?'':pbar(o,t)}</button>`};

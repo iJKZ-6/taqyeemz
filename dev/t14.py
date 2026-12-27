@@ -24,8 +24,8 @@ with sync_playwright() as p:
     print('base',val('ext/u1'));climb(A,3);climb(A,12);climb(A,0);climb(A,2,quit=True);climb(B,5)
     print('counted',val('ext/u1'),'summary',val('an/u1/ax')[:600]);A.wait_for_selector('.trp',timeout=9000);sh(A,'popup',False)
     print('no clock on screen',A.evaluate("document.body.innerText.includes('ثانية')"))
-    A.evaluate("A.axhome()");A.wait_for_timeout(500);sh(A,'hall2');A.evaluate("A.nav('tro')");sh(A,'tro');A.locator('.trc .x2').first.click();A.wait_for_timeout(300);print('stays in trophies',A.evaluate("S.scr"),val('pro/u1'))
-    A.evaluate("A.nav('prof')");A.wait_for_timeout(500);A.locator('.pset summary').first.click();sh(A,'prof');A.click('[data-a=wti][data-v=new]');A.wait_for_timeout(300);print('title',val('pro/u1/ti'),B.evaluate("tit('محمد')"),'only reached',A.locator('[data-a=wti]').all_inner_texts())
+    A.evaluate("A.axhome()");A.wait_for_timeout(500);sh(A,'hall2');A.evaluate("A.nav('tro')");sh(A,'tro');A.click('.tgc[data-v=z]');A.click('.tq_.hv_');A.click('[data-a=trw]');A.keyboard.press('Escape');A.wait_for_timeout(300);print('stays in trophies',A.evaluate("S.scr"),val('pro/u1'))
+    A.evaluate("A.nav('sets')");A.wait_for_timeout(500);sh(A,'prof');A.click('[data-a=wti][data-v=new]');A.wait_for_timeout(300);print('title',val('pro/u1/ti'),B.evaluate("tit('محمد')"),'only reached',A.locator('[data-a=wti]').all_inner_texts())
     A.evaluate("A.cmp('عبدالله')");A.wait_for_timeout(500);sh(A,'cmp');A.evaluate("A.nav('rep')");A.wait_for_timeout(500);sh(A,'rep');print('report private',B.evaluate("(A.nav('rep'),document.body.innerText.includes('لصاحب الموقع بس'))"))
     B.evaluate("A.pf('محمد')");B.wait_for_timeout(500);sh(B,'prof_other');B.evaluate("A.trof('محمد')");sh(B,'tro_other')
     # attempts trophy from old runs

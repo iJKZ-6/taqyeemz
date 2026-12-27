@@ -10,7 +10,7 @@ with sync_playwright() as p:
     P=[user(i) for i in(1,2,3)];A,B,C=P;sh=lambda g,n,f=True:(g.wait_for_timeout(300),g.screenshot(path=f'shots/t_{n}.png',full_page=f))
     # who sees whom: the owner is everybody's friend, the others are strangers
     A.wait_for_timeout(500);print('online: owner',A.evaluate("online().map(x=>x.n)"),'| friend',B.evaluate("online().map(x=>x.n)"));sh(A,'home')
-    B.evaluate("A.pf('سعود_9')");print('stranger',B.locator('.nfr').count(),B.locator('[data-a=cmp]').count());sh(B,'stranger');B.click('.nfr [data-a=fadd]');C.wait_for_timeout(500);print('request',C.evaluate("reqL().map(x=>x.n)"),C.locator('.nbd').count());C.evaluate("A.nav('prof')");C.click('[data-a=ptab][data-v=f]');sh(C,'friends');C.click('[data-a=fyes]');C.wait_for_timeout(500)
+    B.evaluate("A.pf('سعود_9')");print('stranger',B.locator('.nfr').count(),B.locator('[data-a=cmp]').count());sh(B,'stranger');B.click('.nfr [data-a=fadd]');C.wait_for_timeout(500);print('request',C.evaluate("reqL().map(x=>x.n)"),C.locator('.nbd').count());C.evaluate("A.nav('frnd')");sh(C,'friends');C.click('[data-a=fyes]');C.wait_for_timeout(500)
     print('friends now',B.evaluate("frL().map(x=>x.n)"),C.evaluate("frL().map(x=>x.n)"),'request gone',val('frq'),'online',B.evaluate("online().length"))
     C.fill('#frs','عبد');C.wait_for_timeout(150);print('search',C.inner_text('#frr').split());C.evaluate("A.pf('محمد')");C.click('[data-a=foff]');C.click('[data-a=foff]');C.wait_for_timeout(500);print('took the owner off',C.evaluate("isFn('محمد')"),A.evaluate("isFn('سعود_9')"),val('fr'))
     # play

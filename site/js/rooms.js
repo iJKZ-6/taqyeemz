@@ -33,7 +33,7 @@ const RM=(()=>{
     if(st.ph==='disc'){S.G=null;return show(m.host()?'disc':'rdisc')}
     if(st.ph==='tg'){S.G=null;S.tg=st.i;if(!S.used.includes(st.i)){S.used.push(st.i);usave()}return show('tg')}
     if(!g)return show('room');S.G=g;S.G.order=g.turns.map((_,i)=>i);
-    if(st.ph==='cat')return show('rcat');
+    if(st.ph==='cat'){if(g.round===1)INT.go('rate',g.gid);return show('rcat')}
     if(st.ph==='talk')return show('rtalk');
     if(st.ph==='guess'){const i=g.turns.findIndex(x=>x.id===N.uid);g.games.forEach(x=>{if(!S.used.includes(x))S.used.push(x)});usave();if(i<0)return show('rwatch');S.G.turn=i;S.G.pans=[];if(m.isDone(N.uid))return show('rwait');
       if(S.rum&&S.rum.q===st.q){S.G.um[P()]=S.rum.m;if(S.rum.v)S.G.pans[S.rum.i]=S.rum.v}return show('intro')}
@@ -65,7 +65,7 @@ const RM=(()=>{
   m.raw={};
   m.wire=()=>{const o=m.raw;['start','cat','swap','pass','use','next','reveal','nextk','toboard','round','again','quit'].forEach(k=>o[k]=A[k]);
     const w=(k,f)=>A[k]=(v,b)=>R?f(v,b):o[k](v,b);
-    w('start',()=>m.host()&&m.begin());
+    w('start',()=>m.host()&&m.begin());const s0=A.start;A.start=(v,b)=>{s0(v,b);if(!R&&S.G&&S.scr!=='setup')INT.go('rate',Date.now())};
     w('cat',v=>{if(R.ph!=='cat')return;if(m.host())pickCat(v);else{N.quiet('set',P_()+'/pick',{c:v,q:S.G.gid+'-'+S.G.round});toast('اخترت '+catN(v))}});
     w('swap',()=>{if(!m.host())return;const g=S.G;g.sub=(g.sub||0)+1;deal();sendGuess()});
     w('pass',()=>A.open());
@@ -122,8 +122,8 @@ ${h?`<div class="card" style="display:grid;gap:16px"><div><h3>وش نلعب؟</h
 <div class="end"><button class="go" data-a="start" ${dn<minP(mode)?'disabled':''}>${dn<minP(mode)?(mode==='dira'?`باقي ${minP(mode)-dn} عشان نبدأ، أو كمّل ببوتات`:'ننتظر واحد على الأقل'):'ابدأ للكل'}</button><button data-a="log">سجل الشلة</button><button data-a="rleave">اطلع من الروم</button></div>`
 :`<div class="card"><h3>${esc(RM.hostName())} يجهز اللعب</h3><p style="font-size:19px"><b>${MODEN[mode]}</b>${mode==='disc'||mode==='dira'||mode==='arch'?'':` · ${s.rounds||5} جولات · ${s.who==='turn'?'كل جولة واحد يختار التصنيف':'الرئيس يختار التصنيف'}`}</p><p class="small">أول ما يبدأ، يفتح عندك لحاله.</p>${mode==='arch'&&s.arn!=null?`<p class="small">${AU.sum(s)}</p>`:''}${mode==='setup'&&s.mods?`<div class="mdl">${MK.map(k=>`<span class="${s.mods[k]?'':'off'}">${mic(k)}${MODS[k].n}<b>${limT(s.mods[k])}</b></span>`).join('')}</div>`:''}${mode==='dira'?DU.lob():''}</div><div class="end"><button data-a="log">سجل الشلة</button><button data-a="rleave">اطلع من الروم</button></div>`}`},
 rcat(){const me=RM.data().picker===N.uid,p=(RM.data().mem[RM.data().picker]||{}).n||'';if(me||S.rtake&&RM.host()){S.rtake=false;return V.cat().replace(/<h2>.*?<\/h2>/,'<h2>اختر التصنيف للكل</h2>')}return top_()+(isGold()?'<div class="goldb">الجولة الذهبية: كل النقاط مضاعفة!</div>':'')+wait_(esc(p)+' يختار التصنيف','ثواني وتطلع الألعاب عندك.')+(RM.host()?'<div class="end"><button data-a="rhost">تأخر؟ اختر بداله</button></div>':'')},
-rwait(){const T=S.G.turns,l=T.filter(t=>!RM.isDone(t.id));return top_()+wait_('وصلت أرقامك','ننتظر الباقين يخلصون.')+`<div class="card">${T.map(t=>who(t.id,t.n,!!((RM.data().mem[t.id]||{}).on),`<span class="tagx ${RM.isDone(t.id)?'dn':'wt'}">${RM.isDone(t.id)?'خلص':'يخمّن…'}</span>`)).join('')}</div>${RM.host()&&l.length?`<div class="end"><button data-a="rforce">كمّل بدون ${l.length===1?esc(l[0].n):l.length+' لاعبين'}</button><p class="small" style="text-align:center">اللي ما خلص تنحسب أرقامه 50.</p></div>`:''}`},
-rtalk(){const g=S.G;return top_()+`<div class="mid"><h2 style="font-size:50px">الكل حط أرقامه</h2><p style="font-size:19px">خذوا راحتكم بالنقاش والطقطقة، والرئيس يكشف النتايج عند الكل بنفس الوقت.</p>${g.miss&&g.miss.length?`<p>ما لحق: ${g.miss.map(esc).join('، ')}</p>`:''}</div><div class="end"><button class="go" data-a="reveal">اكشف النتايج للكل</button></div>`},
+rwait(){const T=S.G.turns,l=T.filter(t=>!RM.isDone(t.id));return top_()+wait_('وصلت أرقامك','ننتظر الباقين يخلصون.')+`${desks(T.map((t,i)=>desk({n:t.n,i,s:((RM.data().mem[t.id]||{}).on)?'':'<small>مو متصل</small>'},RM.isDone(t.id)?'bk':'th',RM.isDone(t.id)?'<b>✓</b><small>خلص</small>':'<b class="tdt_"><i></i><i></i><i></i></b><small>يخمّن…</small>')))}${RM.host()&&l.length?`<div class="end"><button data-a="rforce">كمّل بدون ${l.length===1?esc(l[0].n):l.length+' لاعبين'}</button><p class="small" style="text-align:center">اللي ما خلص تنحسب أرقامه 50.</p></div>`:''}`},
+rtalk(){const g=S.G;return top_()+`<div class="mid"><h2 style="font-size:50px">الكل حط أرقامه</h2><p style="font-size:19px">خذوا راحتكم بالنقاش والطقطقة، والرئيس يكشف النتايج عند الكل بنفس الوقت.</p>${g.miss&&g.miss.length?`<p>ما لحق: ${g.miss.map(esc).join('، ')}</p>`:''}</div>${desks(g.names.map((n,i)=>desk({n,i},'bk','<b>✓</b>')))}<div class="end"><button class="go" data-a="reveal">اكشف النتايج للكل</button></div>`},
 rwatch(){return top_()+wait_('القيم شغال','تتفرج الحين، وتدخل معهم القيم الجاي.')+games().map(g=>`<div class="card"><div class="gname">${esc(g.a)}</div><div class="small">${esc(meta(g))}</div></div>`).join('')},
-rdisc(){return `<div class="row sp"><b>طور النقاشات</b><button class="x2" data-a="quit">اطلع</button></div>`+wait_(esc(RM.hostName())+' يختار لعبة','أول ما يختار، تطلع عندك وتبدؤون النقاش.')}
+rdisc(){return `<div class="row sp"><b>طور النقاشات</b><button class="x2" data-a="quit">اطلع</button></div>`+airB('نستنى')+wait_(esc(RM.hostName())+' يختار لعبة','أول ما يختار، تطلع عندك وتبدؤون النقاش.')}
 });

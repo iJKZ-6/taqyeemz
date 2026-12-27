@@ -55,7 +55,7 @@ with sync_playwright() as p:
             if r==1 and k==0: A.screenshot(path='shots/guess_pc.png')
             if r==1 and k==1: g.screenshot(path='shots/guess_m.png')
             g.click('#next')
-            if k<3: g.wait_for_selector('.mb')
+            if k<3: g.wait_for_selector('.jd.bk')
         if r==2:
             A.wait_for_timeout(200);A.screenshot(path='shots/wait_pc.png');P[1].screenshot(path='shots/wait_m.png');A.click('[data-a=rforce]')
         for g in P: g.wait_for_function("document.getElementById('app').dataset.scr=='rtalk'")
