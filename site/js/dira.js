@@ -235,6 +235,8 @@ const DR=(()=>{
     // now and then a traitor throws one light accusation at his own friend, to look honest
     if(tr&&!B.last&&F.did===0&&rnd()<.05){const c=reds.find(c=>CARD[c]==='acc'),x=mates.filter(x=>T.includes(x)&&tot(F,x)<3&&B.h(x)>2);if(c!=null&&x.length)return P(c,any(x))}
     return done};
-  return{K,CARD,CH,TB,DUR,AUTO,HOLD,SP,bot,pause,dark,TN,start,act,end,wait,pub,mine,all,live,step,eff,val,tot,need,elig,has,hid,col,kd,isC,set rnd(f){rnd=f}};
+  // somebody else sits in a living player's chair and keeps everything in it: cards, character, accusations, and what the table thinks of him
+  const seat=(F,a,b,n,why)=>{const p=F.pl[a];if(!p||!p.al||F.pl[b]||F.win)return null;const G=JSON.parse(JSON.stringify(F).split(JSON.stringify(a)).join(JSON.stringify(b))),was=p.n;G.pl[b].n=n;delete G.ak[b];if(G.er)delete G.er[b];if(G.opt&&!G.opt[b])delete G.opt[b];say(G,why==='bot'?`${was} طلع، و${n} يكمّل مكانه.`:`${n} دخل الديرة مكان ${was}.`,'seat');return G};
+  return{K,CARD,CH,TB,DUR,AUTO,HOLD,SP,bot,seat,pause,dark,TN,start,act,end,wait,pub,mine,all,live,step,eff,val,tot,need,elig,has,hid,col,kd,isC,set rnd(f){rnd=f}};
 })();
 if(typeof module!=='undefined')module.exports=DR;

@@ -12,10 +12,10 @@ with sync_playwright() as p:
         u=f'u{i+1}';c=b.new_context(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce');g=c.new_page()
         g.on('pageerror',lambda e:ERR.append((u,str(e))));g.on('console',lambda m:m.type=='error' and 'fonts' not in m.text and 'ERR_' not in m.text and ERR.append((u,m.text)))
         g.route('**/fonts.g*/**',lambda r:r.abort())
-        g.goto(U);g.evaluate(f"sessionStorage.setItem('next','{u}')");g.wait_for_selector('.gg');g.click('.gg');g.wait_for_selector('#gi');g.fill('#gi','shella');g.click('button[type=submit]');g.wait_for_selector('form[data-k=name]');g.fill('#gi',NM[i]);g.click('button[type=submit]');g.wait_for_selector('.hm');return g
+        g.goto(U);g.evaluate(f"sessionStorage.setItem('next','{u}')");g.wait_for_selector('.gg');g.click('.gg');g.wait_for_selector('#gi');g.fill('#gi','shella');g.click('button[type=submit]');g.wait_for_selector('form[data-k=name]');g.fill('#gi',NM[i]);g.click('button[type=submit]');g.wait_for_selector('.onc');return g
     P=[user(i) for i in range(nP)];A=P[0]
     A.wait_for_timeout(300);A.screenshot(path='shots/d_home.png',full_page=True)
-    A.click('[data-a=dgo_]');A.wait_for_timeout(200);A.screenshot(path='shots/d_rooms.png',full_page=True)
+    A.evaluate("A.nav('rooms')");A.wait_for_timeout(200);A.screenshot(path='shots/d_rooms.png',full_page=True)
     A.click('[data-a=rmake]');A.wait_for_selector('.codeb');code=A.inner_text('.codeb b')
     for g in P[1:]: g.evaluate(f"A.rgo('{code}')");g.wait_for_selector('.codeb')
     A.click('[data-v="rmode,dira"]');A.wait_for_timeout(300);A.screenshot(path='shots/d_room.png',full_page=True)

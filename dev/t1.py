@@ -11,7 +11,7 @@ with sync_playwright() as p:
         pg.goto(U);pg.evaluate(f"sessionStorage.setItem('next','{u}')");return pg
     A=user('u1',1366,800,False);A.wait_for_selector('.gg');A.wait_for_timeout(500);A.screenshot(path='shots/login_pc.png')
     A.click('.gg');A.wait_for_selector('#gi');A.wait_for_timeout(200);A.screenshot(path='shots/owner_pc.png')
-    A.fill('#gi','shella');A.click('button[type=submit]');A.wait_for_selector('form[data-k=name]');A.fill('#gi','محمد');A.click('button[type=submit]');A.wait_for_selector('.hm')
+    A.fill('#gi','shella');A.click('button[type=submit]');A.wait_for_selector('form[data-k=name]');A.fill('#gi','محمد');A.click('button[type=submit]');A.wait_for_selector('.onc')
     P=[A]
     for u,n,bad in [('u2','عبدالله','مُحمد'),('u3','سعود_9','عبداللـه'),('u4','Faisal','a b')]:
         g=user(u,390,844,True);g.wait_for_selector('.gg')
@@ -21,7 +21,7 @@ with sync_playwright() as p:
         g.fill('#gi','shella');g.click('button[type=submit]');g.wait_for_selector('form[data-k=name]')
         g.fill('#gi',bad);g.click('button[type=submit]');g.wait_for_timeout(300);print(u,g.inner_text('#ge'))
         if u=='u2': g.screenshot(path='shots/name_m.png')
-        g.fill('#gi',n);g.click('button[type=submit]');g.wait_for_selector('.hm');P.append(g)
+        g.fill('#gi',n);g.click('button[type=submit]');g.wait_for_selector('.onc');P.append(g)
     A.wait_for_timeout(400);A.screenshot(path='shots/home_pc.png');P[1].screenshot(path='shots/home_m.png')
     # room
     A.click('#nav [data-v=rooms]');A.screenshot(path='shots/rooms_pc.png');A.click('[data-a=rmake]');A.wait_for_selector('.codeb');code=A.inner_text('.codeb b');print('code',code)
@@ -75,7 +75,7 @@ with sync_playwright() as p:
     P[1].click('[data-a=log]');P[1].wait_for_timeout(200);P[1].screenshot(path='shots/roomlog_m.png')
     A.click('[data-a=again]');A.wait_for_timeout(300);print('again',scr())
     # team
-    A.click('[data-v="rmode,tsetup"]');A.click('[data-a=start]');A.wait_for_timeout(300);pk=[g for g in P if g.is_visible('.cats')][0];pk.click('.cats button >> nth=1')
+    A.click('[data-v="rmode,setup"]');A.click('[data-v="all,0"]');A.wait_for_timeout(200);A.click('[data-a=start]');A.wait_for_timeout(300);pk=[g for g in P if g.is_visible('.cats')][0];pk.click('.cats button >> nth=1')
     for k,g in enumerate(P):
         g.wait_for_selector('[data-a=pass]');g.click('[data-a=pass]')
         for j in range(3): g.fill('#g%d'%j,str(70+k))

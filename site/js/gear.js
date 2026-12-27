@@ -1,10 +1,14 @@
 // تقييمز: what a player wears. Photo, name plate, photo frame and small badges, seen by everyone next to the name.
 const PRO=new Map(),AV=new Map(),UID=new Map();
 const pro=n=>({nr:0,nb:0,sr:0,sb:0,g:0,w:0,x:0,...(PRO.get(UID.get(n))||{})});
-const all_=n=>{const a=xget(n),p=pro(n);return{...p,best:Math.max(a.best,p.nb,p.sb),runs:a.runs,wins:a.wins,sw:a.sw||0}};
+const all0=n=>{const a=xget(n),p=pro(n),e=ext_(n);return{aw:0,ag:0,ap:0,as:0,ah:0,ad:0,ac:0,an:0,af:0,...p,...e,at:e.tb==null?a.runs:e.tb+(e.ta||0),best:Math.max(a.best,p.nb,p.sb),runs:a.runs,wins:a.wins,sw:a.sw||0}};
+// the platinum one of a game opens when everything else in that game is won
+const all_=n=>{const o=all0(n);[['pz','z'],['pa','a'],['pr','r']].forEach(([k,g])=>o[k]=ALLT.every(t=>t.gm!==g||t.tr==='p'||got(o,t))?1:0);return o};
 // every reward: how to earn it, and how far along the player is. The database rules check the same conditions.
-const RQ={sb:'وصّل الدرجة @ بالدرع',nb:'وصّل الدرجة @ بدون درع',best:'وصّل الدرجة @ ضد Ashz',wins:'اهزم Ashz بدون درع',sw:'اهزم Ashz بالدرع',w:'افز بـ @ قيمات في الرومات',x:'جب @ أرقام بالضبط في الرومات',g:'العب @ قيمات في الرومات',any:'اهزم Ashz'};
-const need=(k,v)=>k==='wins'&&v>1?`اهزم Ashz بدون درع ${v} مرات`:k==='w'&&v===1?'افز بقيم في الرومات':RQ[k].replace('@',v);
+// q: what it counts, # is the number and @ is the number in words
+const RQ={sb:'الوصول للدرجة # بالدرع',nb:'الوصول للدرجة # بدون درع',best:'الوصول للدرجة # ضد Ashz',wins:'هزيمة Ashz بدون درع',sw:'هزيمة Ashz بالدرع',w:'الفوز @ في الرومات',x:'تخمين الرقم بالضبط @ في الرومات',g:'اللعب @ في الرومات',any:'هزيمة Ashz بأي طريقة',at:'# محاولة ضد Ashz',
+aw:'الفوز @ على واحد من العيال',ag:'معرفة الهداف @',ap:'معرفة صانع الهدف @',as:'إجابة صح @ من الدوري والكؤوس السعودية',ah:'إجابة صح في مباراة قبل سنة 2000',ad:'النجاح في "أتحداك" @',ac:'الفوز بعد ما كنت متأخر 10 نقاط',an:'الفوز بدون ولا إجابة غلط',af:'إجابة صح والمكشوف استفهامين بالكثير',pz:'جمع كل جوائز Ashz',pa:'جمع كل جوائز الأرشيف',pr:'جمع كل جوائز الرومات'};
+const need=(k,v)=>k==='wins'&&v>1?`هزيمة Ashz بدون درع ${timesT(v)}`:RQ[k].replace('#',v).replace('@',timesT(v)).replace(/الفوز مرة وحدة/,'أول فوز');
 const got=(o,t)=>(t.q==='any'?o.wins+o.sw:o[t.q])>=t.v;
 const mt=(s,y,h)=>`<path d="M0 ${y}L30 ${y-h}l26 ${h*.5} 34-${h*.8} 40 ${h}V90H0z" fill="${s}"/>`;
 const stars=(n,c,k=1)=>Array.from({length:n},(_,i)=>`<circle cx="${(i*67+13)%400}" cy="${(i*29+7)%84}" r="${(.7+i%3*.6)*k}" fill="${c}"/>`).join('');
@@ -28,7 +32,18 @@ const FRAME=[{k:'bronze',n:'إطار برونزي',q:'nb',v:5},{k:'silver',n:'إ
 const TRk=k=>TR.find(t=>t.k===k);
 const BADGE=[{k:'gate',n:'وسام البوابة',q:'best',v:10,t:TRk('gate')},{k:'army',n:'درع كاسر الجيش',q:'best',v:20,t:TRk('army')},{k:'eye',n:'نظرة Ashz',q:'best',v:25,t:TRk('eye')},{k:'sword',n:'سيف Ashz',q:'any',v:1,t:TRk('sword')},{k:'crown',n:'تاج Ashz',q:'wins',v:1,t:TR.find(t=>t.k==='crown')||TRk('sword')},
 {k:'shd',n:'رفيق الدرع',q:'sb',v:15,t:{a:'#9fb0c4',b:'#4d5d72',c:'#1f2a38',i:'<path d="M0-44l36 13v27c0 25-16 37-36 47-20-10-36-22-36-47v-27zM-5-30v60h10v-60z" fill-rule="evenodd"/>'}},{k:'win',n:'أول فوز',q:'w',v:1,t:{a:'#7ad36a',b:'#2c7a35',c:'#0f3a17',i:'<path d="M-34 0l14-14 14 14 30-32 14 14L-6 32z"/>'}},{k:'king',n:'ملك الرومات',q:'w',v:10,t:{a:'#b48bff',b:'#5a35b0',c:'#fff1b8',i:'<path d="M-36 26l-8-52 24 22L0-38 20-4l24-22-8 52z"/>'}},
-{k:'aim',n:'القناص',q:'x',v:10,t:{a:'#46d3c4',b:'#10756b',c:'#06332f',i:'<path d="M0-44a44 44 0 1 0 0 88 44 44 0 0 0 0-88zm0 16a28 28 0 1 1 0 56 28 28 0 0 1 0-56zm0 14a14 14 0 1 0 0 28 14 14 0 0 0 0-28z" fill-rule="evenodd"/>'}},{k:'vet',n:'المخضرم',q:'g',v:20,t:{a:'#6fb4ff',b:'#2456a8',c:'#0a2350',i:'<path d="M0-44l12 28 31 3-24 20 8 31L0 21l-27 17 8-31-24-20 31-3z"/>'}}];
+{k:'aim',n:'القناص',q:'x',v:10,t:{a:'#46d3c4',b:'#10756b',c:'#06332f',i:'<path d="M0-44a44 44 0 1 0 0 88 44 44 0 0 0 0-88zm0 16a28 28 0 1 1 0 56 28 28 0 0 1 0-56zm0 14a14 14 0 1 0 0 28 14 14 0 0 0 0-28z" fill-rule="evenodd"/>'}},{k:'vet',n:'المخضرم',q:'g',v:20,t:{a:'#6fb4ff',b:'#2456a8',c:'#0a2350',i:'<path d="M0-44l12 28 31 3-24 20 8 31L0 21l-27 17 8-31-24-20 31-3z"/>'}},
+...[['t1','العنيد',100,'#d99a5b','#7a4a1e','#3a1f08'],['t2','ما يستسلم',200,'#dfe6ef','#7b8798','#252d39'],['t3','وحش الدرج',300,'#ffd257','#a8301f','#4a0d10']].map(([k,n,v,a,b,c])=>({k,n,q:'at',v,t:{a,b,c,i:`<path d="M-44 34v-16h20V2h20v-16h20v-16h28v64z"/><text y="-18" x="-16" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="38">${v}</text>`}})),
+...[['a1','أول أرشيف','aw',1,'b','<path d="M-38-30h30l8 12h38v52h-76z"/>'],['a2','الهداف','ag',20,'b','<path d="M-46-30h92v64h-10v-54h-72v54h-10z"/><circle cy="12" r="19"/>'],['a3','صانع اللعب','ap',20,'s','<circle cx="-26" cy="22" r="15"/><path d="M-10 10C-2-22 20-28 28-28v-14l22 22-22 22V-12C16-12 4-4 2 16z"/>'],['a4','ولد الدوري','as',15,'b','<path d="M-3 44v-46c-14-22-34-14-40-2 6-22 26-26 38-14-10-14-26-14-32-10 12-18 34-12 38 6 4-18 26-24 38-6-6-4-22-4-32 10 12-12 32-8 38 14-6-12-26-20-40 2v46z"/>'],['a5','المؤرخ','ah',1,'g','<path d="M-30-42h60v12L8 0l22 30v12h-60V30L-8 0l-22-30z"/>'],['a6','قدّها','ad',5,'s','<path d="M8-48L-32 8h26L-12 48 32-12H4z"/>'],['a7','الريمونتادا','ac',1,'g','<path d="M-44 20l26-26 16 16L28-22H8v-18h50v50H40V-6L-2 38l-16-16-14 14z"/>'],['a8','بدون غلطة','an',1,'g','<path d="M0-46a46 46 0 1 0 0 92 46 46 0 0 0 0-92zM-8 24l-24-24 11-11 13 13 27-27 11 11z" fill-rule="evenodd"/>'],['a9','من أول لمحة','af',1,'g','<path d="M-50 0c20-42 80-42 100 0-20 42-80 42-100 0zM0-19a19 19 0 1 0 0 38 19 19 0 0 0 0-38z" fill-rule="evenodd"/>'],['a0','ملك الأرشيف','aw',25,'g','<path d="M-40 34l-8-60 26 26L0-42l22 42 26-26-8 60z"/>']].map(([k,n,q,v,tr,i])=>({k,n,q,v,tr,gm:'a',t:{a:{b:'#d99a5b',s:'#dfe6ef',g:'#ffd257'}[tr],b:'#0f4a34',c:'#0a2a1d',i}})),
+...[['pz','بلاتيني Ashz','#7a1420'],['pa','بلاتيني الأرشيف','#0f4a34'],['pr','بلاتيني الرومات','#3a2a86']].map(([k,n,b])=>({k,n,q:k,v:1,tr:'p',gm:k[1],t:{a:'#c9f3ff',b,c:b,i:'<path d="M-24-36h48l26 26L0 44l-50-54zM-20-28l-18 18h20zM-10-10L0 26l10-36zM20-28l18 18H18z" fill-rule="evenodd"/>'}}))];
+// ---- trophies: everything that can be won, with its metal and its game
+const TIER={PLATE:{ember:'b',army:'s',night:'g',eyes:'g',iron:'b',flag:'s',steel:'g',ashz:'g',legend:'g',neon:'b',gold:'g',aim:'s',space:'s'},FRAME:{bronze:'b',silver:'s',fire:'g',wood:'b',iron:'g',king:'s',ashz:'g'},BADGE:{gate:'b',army:'s',eye:'g',sword:'g',crown:'g',shd:'s',win:'b',king:'g',aim:'s',vet:'s',t1:'b',t2:'s',t3:'g'}};
+const TRN={b:'برونزي',s:'فضي',g:'ذهبي',p:'بلاتيني'},GMN={z:'مواجهة Ashz',a:'الأرشيف',r:'الرومات'},KN={bg:'خلفية',fr:'إطار',bd:'شارة'};
+const ALLT=[['bg',PLATE,TIER.PLATE],['fr',FRAME,TIER.FRAME],['bd',BADGE,TIER.BADGE]].flatMap(([ty,L,T])=>L.map(t=>Object.assign(t,{ty,id:ty+t.k,tr:t.tr||T[t.k],gm:t.gm||(['w','x','g'].includes(t.q)?'r':'z')})));
+const troArt=(t,n)=>t.ty==='bg'?`<span class="gp" style="background-color:${t.c}">${plArt(t)}</span>`:t.ty==='fr'?`<span class="av big f-${t.k}"><span class="avi" style="background-color:${hue(n)}">${okImg(AV.get(UID.get(n)))?`<img src="${AV.get(UID.get(n))}" alt="">`:esc([...n][0])}</span></span>`:medal(t);
+// ---- the words under the name: only ones already reached, chosen by the player. nothing chosen means the highest
+const TIT=[['king','قاهر Ashz',o=>o.wins],['sword','حامل سيف Ashz',o=>o.sw],['eye','وقف بوجه Ashz',o=>o.best>=25],['army','كاسر الجيش',o=>o.best>=20],['gate','مقتحم البوابة',o=>o.best>=10],['room','ملك الرومات',o=>o.w>=10],['aim','القناص',o=>o.x>=10],['vet','المخضرم',o=>o.g>=20],['shd','رفيق الدرع',o=>o.sb>=15],['new','متحدي جديد',()=>1]];
+const tits=n=>{const o=all_(n);return TIT.filter(t=>t[2](o))},tit=n=>{const l=tits(n);return(l.find(t=>t[0]===pro(n).ti)||l[0])[1]};
 const GEAR={bg:PLATE,fr:FRAME,b1:BADGE,b2:BADGE,b3:BADGE};
 const worn=(n,s)=>{const o=all_(n),t=GEAR[s].find(x=>x.k===o[s]);return t&&got(o,t)?t:null};
 // small medal: the trophy's shield alone
@@ -42,13 +57,13 @@ const okImg=s=>typeof s==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.
 const hue=n=>COL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%10];
 const ava=(n,cls='',on)=>{const i=AV.get(UID.get(n)),f=worn(n,'fr');return `<span class="av ${cls} ${f?'f-'+f.k:''} ${on==null?'':on?'on_':'of_'}"><span class="avi" style="background-color:${hue(n)}">${okImg(i)?`<img src="${i}" alt="">`:esc([...n][0]||'?')}</span></span>`};
 // ---- earning
-const unl=n=>{const o=all_(n);return new Set([...PLATE.map(t=>['خلفية',t]),...FRAME.map(t=>['',t]),...BADGE.map(t=>['',t])].filter(([,t])=>got(o,t)).map(([p,t])=>(p+' '+t.n).trim()))};
-const earn=(f)=>{const n=N.me.n,a=unl(n),p=f(pro(n))||{};PRO.set(N.uid,{...(PRO.get(N.uid)||{}),...p});if(Object.keys(p).length)N.quiet('upd','pro/'+N.uid,p);return a};
+const unl=n=>{const o=all_(n);return new Set(ALLT.filter(t=>got(o,t)).map(t=>(t.ty==='bg'?'خلفية ':'')+t.n))};
+const earn=(f)=>{const n=N.me.n,a=unl(n),p=f(pro(n))||{};PRO.set(N.uid,{...(PRO.get(N.uid)||{}),...p});if(Object.keys(p).length)N.quiet('upd','pro/'+N.uid,p);CT.check();return a};
 const fresh_=a=>[...unl(N.me.n)].filter(x=>!a.has(x));
-const wear=(s,k)=>{const p={[s]:k||null};PRO.set(N.uid,{...(PRO.get(N.uid)||{}),...p});if(!k)delete PRO.get(N.uid)[s];N.quiet('upd','pro/'+N.uid,p);show('prof',1)};
+const wear=(s,k)=>{const p={[s]:k||null};PRO.set(N.uid,{...(PRO.get(N.uid)||{}),...p});if(!k)delete PRO.get(N.uid)[s];N.quiet('upd','pro/'+N.uid,p);show(S.scr,1)};
 Object.assign(A,{
 wbg(k){wear('bg',pro(N.me.n).bg===k?'':k)},wfr(k){wear('fr',pro(N.me.n).fr===k?'':k)},
-wbd(k){const o=pro(N.me.n),s=['b1','b2','b3'],h=s.find(x=>o[x]===k);if(h)return wear(h,'');const e=s.find(x=>!o[x]);if(!e)return toast('تقدر تلبس 3 شعارات بس. شيل واحد أول.');wear(e,k)},
+wbd(k){const o=pro(N.me.n),s=['b1','b2','b3'],h=s.find(x=>o[x]===k);if(h)return wear(h,'');const e=s.find(x=>!o[x]);if(!e)return toast('تقدر تلبس 3 شارات بس. شيل واحد أول.');wear(e,k)},
 gtab(v){S.gt=v;show('prof',1)},
 avrm(){AV.delete(N.uid);N.quiet('set','avatars/'+N.uid,null);show('prof',1)}});
 app.addEventListener('change',async e=>{if(e.target.id!=='avf')return;const f=e.target.files[0];if(!f)return;toast('نجهز الصورة…');
@@ -58,16 +73,4 @@ app.addEventListener('change',async e=>{if(e.target.id!=='avf')return;const f=e.
 // ---- the profile
 const pbar=(o,t)=>{const h=t.q==='any'?o.wins+o.sw:o[t.q];return t.v>1?`<span class="pgb"><i style="width:${Math.min(100,h/t.v*100)}%"></i></span><small class="ltr">${Math.min(h,t.v)} / ${t.v}</small>`:''};
 const card_=(o,t,a,on,art,mine)=>{const g=got(o,t);return `<button class="gr ${g?'':'lk'} ${on?'on':''}" ${mine&&g?`data-a="${a}" data-v="${t.k}" aria-pressed="${!!on}"`:'disabled'}>${art}<b>${t.n}</b><small>${g?(mine?(on?'ملبوس':'البسه'):'عنده'):need(t.q,t.v)}</small>${g?'':pbar(o,t)}</button>`};
-const grp=t=>({nb:0,wins:0,sb:1,sw:1,best:2,any:2}[t.q]??3),GN=['ضد Ashz بدون درع','ضد Ashz بالدرع','ضد Ashz بأي طريقة','من الرومات'];
 const cnt=n=>n===1?'محاولة':n===2?'محاولتين':n+(n>2&&n<11?' محاولات':' محاولة');
-V.prof=()=>{const n=S.pf||N.me.n,mine=n===N.me.n,o=all_(n),T=S.gt||'bg',w=worn(n,'bg'),bs=new Set(wornB(n).map(t=>t.k)),old=Math.max(0,o.runs-o.nr-o.sr);
-const C={bg:t=>card_(o,t,'wbg',w===t,`<span class="gp" style="background-color:${t.c}">${plArt(t)}</span>`,mine),fr:t=>card_(o,t,'wfr',worn(n,'fr')===t,`<span class="av big f-${t.k}"><span class="avi" style="background-color:${hue(n)}">${okImg(AV.get(UID.get(n)))?`<img src="${AV.get(UID.get(n))}" alt="">`:esc([...n][0])}</span></span>`,mine),bd:t=>card_(o,t,'wbd',bs.has(t.k),medal(t),mine)}[T],L=GN.map((h,i)=>{const l={bg:PLATE,fr:FRAME,bd:BADGE}[T].filter(t=>grp(t)===i);return l.length?`<h3 class="gh">${h}</h3><div class="grs ${T}">${l.map(C).join('')}</div>`:''});
-return `${mine?'':'<div class="row sp"><button data-a="nav" data-v="hall">رجوع</button></div>'}<div class="pc2${pc(n)||'" style="'}">${plt(n)}<div class="pc3">${ava(n,'huge')}<div><h1>${esc(n)}</h1>${badge(n)}<p>${o.wins?'قاهر Ashz':o.sw?'حامل سيف Ashz':o.best>=25?'وقف بوجه Ashz':o.best>=20?'كاسر الجيش':o.best>=10?'مقتحم البوابة':'متحدي جديد'}</p></div></div></div>
-${mine?`<div class="row phb"><label class="fbtn" for="avf">${AV.has(N.uid)?'غيّر صورتك':'أضف صورتك'}</label><input type="file" id="avf" accept="image/*" class="vh">${AV.has(N.uid)?'<button data-a="avrm">شيل الصورة</button>':''}<span class="small">صورتك يشوفها كل أعضاء الموقع.</span></div>`:''}
-<div class="pst"><div><b>${o.nb}</b><span>أعلى درجة بدون درع</span></div><div><b>${o.wins}</b><span>هزم Ashz</span></div><div><b>${o.w}</b><span>فوز في الرومات</span></div></div>
-<p class="small">ضد Ashz: بدون درع ${cnt(o.nr)}، وبالدرع ${cnt(o.sr)}${old?`، و${old} قبل ما نفرّق بينهم`:''}. الرومات: ${o.g} قيم، و${o.x} رقم بالضبط.</p>
-<div class="gt_b"><h2>${mine?'وش تلبس؟':'وش عنده؟'}</h2><div class="seg" role="group" aria-label="نوع الجائزة">${[['bg','خلفية الاسم'],['fr','إطار الصورة'],['bd','الشعارات']].map(([k,t])=>`<button data-a="gtab" data-v="${k}" class="${T===k?'on':''}" aria-pressed="${T===k}">${t}</button>`).join('')}</div>${mine?`<p class="small">${T==='bd'?'تلبس لين 3 شعارات، وتطلع صغيرة تحت اسمك.':T==='bg'?'تطلع ورا اسمك في كل مكان: الرومات والنتايج والسجلات.':'يطلع حول صورتك في كل مكان.'} ما تنفتح إلا إذا ربحتها.</p>`:''}</div>
-${L.join('')}
-${mine?`<div class="card"><h3>ستايل اللعبة</h3><div class="styles">${Object.keys(ST).map(k=>`<button data-a="st" data-v="${k}" aria-pressed="${S.st===k}" class="${S.st===k?'sel':''}">${scene(k,'t')}<span>${ST[k].n}</span></button>`).join('')}</div></div>
-${N.owner?`<div class="card own"><h3>أنت صاحب الموقع</h3><p>محد يدخل إلا بكود الدعوة. إذا غيّرته، اللي داخلين من قبل يبقون.</p><label class="small" for="inv">كود الدعوة</label><div class="row" style="flex-wrap:nowrap"><input id="inv" class="srch" style="margin:0" maxlength="24" value="${esc(INVC)}" autocomplete="off"><button data-a="invset">احفظ</button></div><h3 style="margin-top:14px">الأعضاء (${Object.keys(USERS).length})</h3>${Object.entries(USERS).map(([id,u])=>who(id,u.n,!!(PRES[id]&&PRES[id].on))).join('')}</div>`:''}
-<div class="end"><button data-a="out">تسجيل الخروج</button></div>`:''}`};
