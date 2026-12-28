@@ -83,10 +83,10 @@ async function enterSite(){if(LINKED)return;setTimeout(()=>RY.flush(),4000);
   const uids=()=>{UID.clear();Object.entries(USERS).forEach(([id,u])=>UID.set(u.n,id))};uids();
   if(N.owner)N.get('config/invite').then(v=>INVC=v||'').catch(()=>{});
   N.on('users',v=>{USERS=v||{};uids();soft()});
-  N.on('pro',v=>{PRO.clear();Object.entries(v||{}).forEach(([k,x])=>PRO.set(k,x));CT.mark('pro');soft()});N.on('ext',v=>{EX.clear();Object.entries(v||{}).forEach(([k,x])=>EX.set(k,x));CT.mark('ext');soft()},()=>{});N.on('ten',v=>{TENB.clear();Object.entries(v||{}).forEach(([k,x])=>TENB.set(k,x));soft()},()=>{});FRD.wire();NTS.wire();if(N.owner)N.on('rep',v=>{REP=Object.entries(v||{}).flatMap(([u,o])=>Object.entries(o||{}).map(([k,x])=>[u,k,String(x)]));if(S.scr==='rep')draw()},()=>{});N.on('avatars',v=>{AV.clear();Object.entries(v||{}).forEach(([k,x])=>AV.set(k,x));soft()});N.on('presence',v=>{PRES=v||{};soft()});
+  N.on('pro',v=>{PRO.clear();Object.entries(v||{}).forEach(([k,x])=>PRO.set(k,x));CT.mark('pro');soft()});N.on('ext',v=>{EX.clear();Object.entries(v||{}).forEach(([k,x])=>EX.set(k,x));CT.mark('ext');soft()},()=>{});N.on('ten',v=>{TENB.clear();Object.entries(v||{}).forEach(([k,x])=>TENB.set(k,x));soft()},()=>{});FRD.wire();NTS.wire();if(N.owner)N.on('rep',v=>{REP=Object.entries(v||{}).flatMap(([u,o])=>Object.entries(o||{}).map(([k,x])=>[u,k,String(x)]));if(S.scr==='rep')draw()},()=>{});N.on('avatars',v=>{AV.clear();Object.entries(v||{}).forEach(([k,x])=>AV.set(k,x));soft()});N.on('presence',v=>{PRES=v||{};const l=JSON.stringify(RY.liveL());if(l!==RY.ll){RY.ll=l;RY.live()}soft()});
   N.on('ashz',v=>{XP.clear();Object.values(v||{}).forEach(x=>x&&x.n&&XP.set(x.n,x));xsave();CT.mark('ashz');soft()});
   N.on('invites/'+N.uid,v=>{if(!v)return;const l=Object.entries(v).sort((a,b)=>b[1].at-a[1].at)[0];if(Object.keys(v).length)Object.keys(v).forEach(k=>N.quiet('set','invites/'+N.uid+'/'+k,null));if(Date.now()-l[1].at<6e5&&l[1].c!==RM.code()&&isF(l[0])){INV=l[1];invDraw();sfx('gold')}});
-  N.conn(on=>{CONN=on;if(on){N.bye('presence/'+N.uid,{on:false,at:N.TS}).catch(()=>{});N.quiet('set','presence/'+N.uid,{on:true,at:N.TS,rm:RM.code()||null})}RM.conn(on);chrome()});
+  N.conn(on=>{CONN=on;if(on){N.bye('presence/'+N.uid,{on:false,at:N.TS}).catch(()=>{});N.quiet('set','presence/'+N.uid,{on:true,at:N.TS,rm:RM.code()||null,...(RY.lv?{lv:RY.lv}:{})})}RM.conn(on);chrome()});
   if(N.owner)backup();
   RM.resume()}
 // the owner's visit keeps one dated copy of everybody's points, for the last 14 days

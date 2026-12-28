@@ -200,6 +200,10 @@
         "full": {
           ".read": "auth != null && root.child('rooms').child($code).child('host').val() === auth.uid"
         },
+        "sp": {
+          ".read": "auth != null && root.child('rooms').child($code).child('mem').child(auth.uid).exists()",
+          ".validate": "newData.isString() && newData.val().length < 90000"
+        },
         "act": {
           ".read": "auth != null && root.child('rooms').child($code).child('host').val() === auth.uid",
           "$uid": {
@@ -306,6 +310,30 @@
         "$id": {
           ".write": "auth != null && auth.uid === $uid && root.child('users').child(auth.uid).exists() && !root.child('ban').child(auth.uid).exists() && !data.exists()",
           ".validate": "newData.isString() && newData.val().length < 12000"
+        }
+      }
+    },
+    "lv": {
+      "$uid": {
+        ".read": "auth != null && root.child('users').child(auth.uid).exists() && !root.child('ban').child(auth.uid).exists() && (auth.uid === $uid || root.child('fr').child($uid).child(auth.uid).val() === true || (root.child('config/owner').val() === auth.uid || root.child('config/owner').val() === $uid) && root.child('fr').child($uid).child(auth.uid).val() !== false)",
+        ".write": "auth != null && root.child('users').child(auth.uid).exists() && !root.child('ban').child(auth.uid).exists() && auth.uid === $uid",
+        "m": {
+          ".validate": "newData.isString() && newData.val().length < 90000"
+        },
+        "w": {
+          "$v": {
+            ".write": "auth != null && root.child('users').child(auth.uid).exists() && !root.child('ban').child(auth.uid).exists() && auth.uid === $v && (auth.uid === $uid || root.child('fr').child($uid).child(auth.uid).val() === true || (root.child('config/owner').val() === auth.uid || root.child('config/owner').val() === $uid) && root.child('fr').child($uid).child(auth.uid).val() !== false)",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "r": {
+          "$v": {
+            ".write": "auth != null && root.child('users').child(auth.uid).exists() && !root.child('ban').child(auth.uid).exists() && auth.uid === $v && (auth.uid === $uid || root.child('fr').child($uid).child(auth.uid).val() === true || (root.child('config/owner').val() === auth.uid || root.child('config/owner').val() === $uid) && root.child('fr').child($uid).child(auth.uid).val() !== false)",
+            ".validate": "newData.isString() && newData.val().length < 40"
+          }
+        },
+        "$other": {
+          ".validate": false
         }
       }
     },
