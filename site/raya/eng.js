@@ -45,12 +45,12 @@ c:{n:'إمبراطورية الجنوب',d:'جواسيس وأطباء ورماة
 d:{n:'أبناء الغابة',d:'وحدات مرنة تنزل وين ما تبي',p:'تختار مين يبدأ اللعبة',ln:'الملكة نورا',ls:[L('d1','ملكة الوادي','إذا صف المشاة عند خصمك 10 أو أكثر، تحرق الأقوى فيه','brn',{r:0}),L('d2','الحسناء','تدبّل قوة صف الرماة حقك','hor',{r:1}),L('d3','زهرة الوادي','تبدأ اللعبة بورقة زيادة','drw',{p:1}),L('d4','ذات الدم النقي','تطلّع ورقة صقيع من كومتك وتلعبها','wx',{w:'x_fro'}),L('d5','أمل الغابة','تنقل وحداتك المرنة للصف اللي تصير فيه أقوى','agi')]},
 e:{n:'جزر العاصفة',d:'محاربون يرجعون من الموت',p:'بالجولة الثالثة ترجع لك وحدتين عشوائية من مقبرتك',ln:'ملوك الجزر',ls:[L('e1','الملك راغنار','يرجّع أوراق المقبرتين كلها للكومتين','shf'),L('e2','الملك بيورن','وحداتك ما تخسر من الطقس إلا نص قوتها','hlf',{p:1})]}};
 Object.values(F).forEach(f=>f.ls.forEach(l=>l.f=f));const LD={};AR.split('').forEach(f=>F[f].ls.forEach(l=>LD[l.k]=l));
-F.a.deck={a_cmd:1,a_sor:1,a_prn:1,a_grd:3,a_hnt:3,a_cat:2,a_twr:1,a_bal:1,a_eng:2,a_med:1,a_sp1:1,a_kni:1,a_mag:1,n_hun:1,n_see:1,n_brd:1,n_dem:1,x_hor:1,x_sco:1,x_dec:2,x_fro:1};
-F.b.deck={b_ice:1,b_dra:1,b_tre:1,b_old:1,b_spi:3,b_que:1,b_wit:3,b_bat:4,b_vmp:1,b_nek:3,n_hun:1,n_see:1,n_dem:1,x_hor:1,x_sco:1,x_dec:1,x_rai:1};
-F.c.deck={c_let:1,c_men:1,c_tib:1,c_mor:1,c_arc:2,c_sco:1,c_ste:1,c_shi:1,c_cah:1,c_ass:1,c_eng:1,c_emi:2,c_imp:4,c_eto:2,n_hun:1,n_see:1,x_dec:2,x_sco:1,x_hor:1,x_rai:1};
-F.d.deck={d_eit:1,d_ior:1,d_sae:1,d_ise:1,d_mil:1,d_sch:1,d_sct:3,d_fil:1,d_yae:1,d_bar:1,d_smu:3,d_elf:3,d_hea:2,n_hun:1,n_see:1,x_dec:1,x_hor:1,x_sco:1,x_fro:1};
-F.e.deck={e_cer:1,e_hja:1,e_erm:1,e_olf:1,e_mai:3,e_cra:3,e_wls:3,e_ber:1,e_ybe:3,e_bir:1,e_dra:1,e_kam:1,n_hun:1,n_see:1,x_mar:1,x_hor:1,x_sco:1,x_dec:1};
-F.a.ld='a1';F.b.ld='b1';F.c.ld='c4';F.d.ld='d2';F.e.ld='e1';
+F.a.deck={a_cmd:1,a_sor:1,a_prn:1,a_hnt:3,a_cat:2,a_twr:1,a_bal:1,a_eng:2,a_med:1,a_sp1:1,n_hun:1,n_see:1,n_dem:1,x_hor:1,x_sco:1,x_fro:1,a_tre:1,n_zol:1,a_mar:1,a_grd:2,a_sab:1};
+F.b.deck={b_ice:1,b_old:1,b_spi:3,b_que:1,b_wit:3,b_bat:4,b_nek:3,n_see:1,n_dem:1,x_rai:1,b_fnd:1,b_frk:1,x_sto:1,b_plg:1,b_bot:1,b_har:2,x_fog:1};
+F.c.deck={c_eto:1,c_let:1,n_hrs:1,c_tib:1,n_see:1,n_sag:1,c_imp:4,c_tec:1,n_fir:1,c_fri:1,x_clr:1,x_sco:1,x_hor:1,c_arc:2,c_ste:1,n_shd:2,c_fsc:1,c_alb:1,c_mrt:1,x_fog:1,c_swe:1,x_dec:1};
+F.d.deck={d_sae:1,d_sch:1,d_sct:3,d_fil:1,d_bar:1,d_smu:3,d_elf:3,d_hea:2,n_see:1,x_dec:1,x_hor:1,x_fro:1,n_olg:1,n_shd:3,n_cow:1,n_dem:1,d_rec:1};
+F.e.deck={e_cer:1,e_hja:1,e_erm:1,e_mai:1,e_cra:3,e_wls:3,e_ber:1,e_ybe:3,n_see:1,x_mar:1,x_hor:1,x_sco:1,e_hol:1,e_pir:1,e_blu:1,n_fir:1,n_hun:1,n_drg:1,e_mad:1};
+F.a.ld='a2';F.b.ld='b3';F.c.ld='c4';F.d.ld='d2';F.e.ld='e1';
 const shuf=a=>{for(let i=a.length;i>1;){const j=rnd()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a},cl=x=>JSON.parse(JSON.stringify(x)),c=x=>C[x.k],unit=x=>!!c(x).r,plain=x=>unit(x)&&!c(x).h;
 // a legal deck: 22 units or more, 10 specials at most, and no more copies than the box holds
 const pool=f=>Object.keys(C).filter(k=>(k[0]===f||k[0]==='n'||k[0]==='x')&&!C[k].tok&&(k!=='x_mar'||f==='e')),cnt=D=>{let u=0,x=0,p=0;Object.entries(D).forEach(([k,n])=>{if(!C[k])return;if(C[k].r){u+=n;p+=n*C[k].s}else x+=n});return{u,x,p}};
