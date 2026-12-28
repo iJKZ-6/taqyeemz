@@ -5,10 +5,10 @@ const online=()=>Object.entries(PRES).filter(([id,p])=>p&&p.on&&USERS[id]&&isF(i
 const friends=()=>{const l=[N.me.n,...frL().map(x=>x.n)].filter(n=>!S.names.some(x=>x.trim()===n)).slice(0,12);return l.length?`<div class="fr_"><span class="small">من أصدقائك:</span>${l.map(n=>`<button class="x2" data-a="addf" data-v="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`:''};
 const NI={home:'M4 15L16 5l12 10M7 13v14h18V13M13 27v-8h6v8',rooms:'M11 14a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 15a3.500 3.500 0 1 0 0-7M4 26c0-10 14-10 14 0M21 18c5 0 7 3 7 8',hall:'M7 5h18v3c0 9-3 13-9 13S7 17 7 8zM7 8H3c0 6 2 8 6 8M25 8h4c0 6-2 8-6 8M16 21v6M10 27h12',log:'M7 4h18v24H7zM12 11h8M12 16h8M12 21h5',tro:'M7 5h18v3c0 9-3 13-9 13S7 17 7 8zM7 8H3c0 6 2 8 6 8M25 8h4c0 6-2 8-6 8M16 21v6M10 27h12',prof:'M16 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM5 28c1-14 21-14 22 0'};
 const NV=()=>[RM.on()?['rooms','الروم']:['home','الرئيسية'],...(RM.on()?[]:[['rooms','الرومات']]),['tro','تروفي']],NV2=[['prof','حسابي'],['frnd','الأصدقاء'],['sets','الإعدادات']];
-const PLAY=['tplay','cat','intro','pass','mods','modc','guess','talk','reveal','events','board','final','card','rcat','rwait','rtalk','rwatch','dira','arch','ax','axs','axl'];
+const PLAY=['tplay','cat','intro','pass','mods','modc','guess','talk','reveal','events','board','final','card','rcat','rwait','rtalk','rwatch','dira','arch','raya','ax','axs','axl'];
 const HOST=['reveal','nextk','toboard','round','start','again','swap','tkq','tknext','tkrand','tkback'];
 function chrome(){const s=S.scr,b=document.body,play=PLAY.includes(s)||RM.on()&&['tg','rdisc','disc'].includes(s);b.classList.toggle('play',play);b.classList.toggle('site',!play);b.classList.toggle('dira',s==='dira');b.classList.toggle('arch',s==='arch');if(s==='home')NW.show();else NW.out();UP.show();if(s!=='dira'){const e=document.getElementById('dbn');if(e)e.hidden=true}
-  const cur={room:'rooms',rdisc:'rooms',setup:'home',disc:'home',tg:'home',axin:'home',hall:'home',log:'home',garch:'home',gdira:'home',grate:'home',gone:'home',logos:'home',cmp:'prof',rep:'sets',pgm:'prof',trog:'tro',gten:'home',tres:'home'}[s]||s,nav=document.getElementById('nav');
+  const cur={room:'rooms',rdisc:'rooms',setup:'home',disc:'home',tg:'home',axin:'home',hall:'home',log:'home',garch:'home',gdira:'home',grate:'home',gone:'home',graya:'home',logos:'home',cmp:'prof',rep:'sets',pgm:'prof',trog:'tro',gten:'home',tres:'home'}[s]||s,nav=document.getElementById('nav');
   nav.hidden=play;if(!play){const nb=([k,n],c='')=>`<button class="${c}" data-a="nav" data-v="${k}" ${cur===k?'aria-current="page"':''}><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="${NI[k]||MI[k]}"/></svg><span>${n}</span>${k==='frnd'&&reqL().length?`<i class="nbd">${reqL().length}</i>`:''}</button>`;nav.innerHTML=`<div class="brand">تقييمز</div>${NV().map(x=>nb(x)).join('')}${NV2.map(x=>nb(x,'wide')).join('')}<button class="wide" data-a="news">${mi_('news')}<span>آخر التحديثات</span></button><div class="nv"><b>${online().length}</b> متصل الحين</div>`}else MNU.close();MNU.put(play);
   if(RM.on()){const h=RM.host();if(!h&&['reveal','events','board','talk','rtalk','final','intro','tg'].includes(s)){app.querySelectorAll('[data-a]').forEach(x=>HOST.includes(x.dataset.a)&&!x.closest('.row.sp:first-child .sq')&&x.remove());
       if(s!=='intro'&&s!=='tg'){const e=app.querySelector('.end');if(e&&!e.querySelector('.wl'))e.insertAdjacentHTML('afterbegin',`<p class="wl">${s==='final'?'الرئيس يقدر يبدأ قيم ثاني، ويفتح عندك لحاله.':'الرئيس '+esc(RM.hostName())+' يكمّل، وتتحرك الشاشة عند الكل.'}</p>`)}}
@@ -31,7 +31,7 @@ log(){const L=stand(),k=lead(),R=[...LGs().values()].sort((a,b)=>b.at-a.at),can=
 <div class="card"><h3>القيمات</h3>${R.slice(0,20).map(x=>`<div class="lr"><div style="grid-column:1/3"><b>${x.p.filter(p=>p.w).map(p=>esc(p.n)).join(' و ')}</b><small>${new Date(+x.at||0).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})} · ${x.k==='arch'?`الأرشيف · ${x.p.map(p=>esc(p.n)+' '+(+p.t||0)).join('، ')}`:x.k==='dira'?`ليلة الديرة، ${x.v==='t'?'فازوا المسالمين':'فازوا الخونة'} · ${x.p.map(p=>esc(p.n)).join('، ')}`:`${+x.r||0} جولات${x.tm?' · فرق':''} · ${x.p.map(p=>esc(p.n)+' '+(+p.t||0)).join('، ')}`}</small></div>${can?`<button class="pm" style="width:44px;height:44px;font-size:20px" data-a="rm" data-v="${esc(x.id)}" aria-label="احذف هذا القيم">×</button>`:''}</div>`).join('')}</div></div>${can?'<div class="end"><button data-a="lzero">صفّر السجل: شلة جديدة أو يوم جديد</button></div>':''}`}<p class="small ft">كل قيم تلعبونه، في روم أو على جهاز واحد، ينحفظ هنا في حسابك حتى لو انقفل الروم. التصفير يمسحه عندك أنت بس.</p>`}
 });
 Object.assign(A,{
-nav(v){S.pf='';if(NAVI.ROOT.includes(v))NAVI.clear();if(v==='rep')CT.load(1);if(v==='rooms'&&RM.on())return RM.back();if(v==='log')S.ret='';S.G=RM.on()?S.G:null;S.X=null;show(v)},
+nav(v){S.pf='';if(NAVI.ROOT.includes(v))NAVI.clear();if(v==='rep'){CT.load(1);RY.report().then(()=>S.scr==='rep'&&draw())}if(v==='rooms'&&RM.on())return RM.back();if(v==='log')S.ret='';S.G=RM.on()?S.G:null;S.X=null;show(v)},
 pf(v){S.pf=v===N.me.n?'':v;show('prof')},
 rgo:async v=>{const x=await RM.join(v);if(x)toast(x)},
 addf(v){const i=S.names.findIndex(n=>!n.trim());if(i>=0)S.names[i]=v;else if(S.names.length<MAX)S.names.push(v);show(S.scr,1)},
@@ -67,14 +67,14 @@ addEventListener('keydown',e=>{if(e.target.closest('input,textarea,button,summar
   if(S.scr==='ax'&&e.key==='ArrowRight')c('.duo button:first-child');else if(S.scr==='ax'&&e.key==='ArrowLeft')c('.duo button:last-child');else if(e.key==='Enter')c('.go:not([hidden])')});
 addEventListener('hashchange',()=>{const m=/^#room-(\w{4})$/.exec(location.hash);if(m&&LINKED){history.replaceState(null,'',location.pathname+location.search);A.rgo(m[1])}});
 // ---------- start
-const soft=()=>{CT.check();if(['home','rooms','room','hall','rwait','log','garch','grate','tro','trog','gten'].includes(S.scr)&&!DU.U.book&&(S.scr!=='rwait'||S.G)&&!(document.activeElement&&document.activeElement.tagName==='INPUT')&&!app.querySelector('[data-ok]')){const y=scrollY;draw();scrollTo(0,y)}else if(LINKED)chrome()};
-async function enterSite(){if(LINKED)return;
+const soft=()=>{CT.check();if(['home','rooms','room','hall','rwait','log','garch','graya','grate','tro','trog','gten'].includes(S.scr)&&!DU.U.book&&(S.scr!=='rwait'||S.G)&&!(document.activeElement&&document.activeElement.tagName==='INPUT')&&!app.querySelector('[data-ok]')){const y=scrollY;draw();scrollTo(0,y)}else if(LINKED)chrome()};
+async function enterSite(){if(LINKED)return;setTimeout(()=>RY.flush(),4000);
   let mine=null;try{mine=localStorage.getItem(KEY+'-uid');if(mine!==N.uid){[KEY,LK,TKK,XK,KEY+'-room'].forEach(k=>localStorage.removeItem(k));LG.clear();TK.clear();XP.clear();localStorage.setItem(KEY+'-uid',N.uid)}}catch(e){}
   let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   const js=x=>{try{return JSON.parse(x)}catch(e){return null}};
   const [me,us]=await Promise.all([N.get('me/'+N.uid).catch(()=>null),N.get('users').catch(()=>null)]);USERS=us||{};
   if(me){if(me.log){LG.clear();Object.values(me.log).map(js).forEach(x=>x&&x.id&&LG.set(x.id,x));lsave()}Object.values(me.talks||{}).map(js).forEach(x=>x&&Number.isInteger(x.i)&&TK.set(x.i,x))}
-  if(old&&(RMSAVED()||/^(r(oom|cat|wait|talk|watch|disc)|dira|arch|logos)/.test(old.scr))){old.scr='home';old.G=null}
+  if(old&&(RMSAVED()||/^(r(oom|cat|wait|talk|watch|disc)|dira|arch|raya|logos)/.test(old.scr))){old.scr='home';old.G=null}
   if(old){old.team=false;if(old.scr==='tsetup')old.scr='home';if(old.rmode==='tsetup')old.rmode='setup'}
   LINKED=true;RM.wire();S=fresh();S.names=[N.me.n,''];
   load(old&&old.names?old:S);

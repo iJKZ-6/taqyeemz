@@ -1,0 +1,4 @@
+/* حرب الرايات on the site: the frame over everything, and its banner */
+#ryf{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:900;background:#1a0f08}html.ryo,html.ryo body{overflow:hidden}
+.ryw{position:relative;aspect-ratio:300/150;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#8a5a2c,#3a2010 60%,#160b05)}.ryw::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 55%,#0d0603d9)}.ryw img{position:absolute;left:50%;top:16%;width:21%;margin-left:-10.500%;border:2px solid #1b110a;border-radius:6px;box-shadow:0 0 0 1px #c7a25a,0 6px 12px #000a;transform-origin:50% 230%;transform:rotate(calc(var(--i)*10deg))}
+.gmw .ryw{aspect-ratio:auto;height:100%;min-height:150px}.gmh .ryw{border-radius:inherit}

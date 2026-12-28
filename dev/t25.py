@@ -11,7 +11,7 @@ exec(open('t21.py').read().split("    A=mk('u1')")[0]+r"""
     A.evaluate("N.set('ashz/u1',{n:N.me.n,best:17,runs:142,wins:1,sw:1}),N.set('ext/u1',{tb:0,ta:0,aw:3,ag:14,ap:8,xg:4})");A.wait_for_timeout(300)
     for st in ['classic','island','west','neon','horror','samurai']:
         A.evaluate(f"S.st='{st}';S.tq='';S.tl=''")
-        for k in ['home','rooms','tro','trog','prof','frnd','sets','hall','log','garch','gdira','grate','gone','gten','cmp','rep','disc','setup','axin','pgm']:
+        for k in ['home','rooms','tro','trog','prof','frnd','sets','hall','log','garch','gdira','grate','gone','gten','graya','cmp','rep','disc','setup','axin','pgm']:
             A.evaluate(f"S.pf='';S.G=null;show('{k}')");ck(st+' '+k)
         A.evaluate("show('disc');S.tq='gt';show('disc',1)");ck(st+' search');A.evaluate("S.tq='';S.tl='h';show('disc',1)");ck(st+' list');A.screenshot(path='shots/v_'+st+'.png',full_page=True);A.evaluate("tOpen(40)");ck(st+' tg')
         A.evaluate("S.names=['محمد','سعود_9','Faisal','نايف'];S.mods={dbl:1,spy:1,sab:1,hilo:1,bet:1,shield:1};S.rounds=3;A.start();INT.off()");ck(st+' cat');A.evaluate("A.cat('a')");ck(st+' intro');A.evaluate("A.pass()");ck(st+' pass');A.evaluate("A.open()");ck(st+' mods');A.evaluate("A.mod('dbl')");ck(st+' modc');A.evaluate("A.back&&A.nomod()");ck(st+' guess')
