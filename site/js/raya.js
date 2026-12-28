@@ -3,8 +3,11 @@ const RY=(()=>{
   let fr=null,cb=null,D=null,off=[],sv=null,ls='',sc=null;const ME_=()=>N.uid,pth=x=>'dira/'+RM.code()+(x?'/'+x:''),ver=(/\?v=(\w+)/.exec(document.currentScript.src)||[])[1]||Date.now();
   const edge=()=>{const e=document.createElement('div');e.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';document.body.append(e);const c=getComputedStyle(e),r=[c.paddingTop,c.paddingBottom];e.remove();return r};
   const vars=()=>{try{const[a,b]=edge(),s=fr.contentDocument.documentElement.style;s.setProperty('--sat',a);s.setProperty('--sab',b)}catch(e){}};
-  const open=async s0=>{if(fr)return;A_.start=s0==='note'?'note':'';CT.load();try{sv=await N.get('me/'+ME_()+'/raya')}catch(e){sv=null}if(fr)return;fr=document.createElement('iframe');fr.id='ryf';fr.title='حرب الرايات';fr.allow='autoplay; vibrate';fr.onload=vars;fr.src='raya/index.html?v='+ver;document.body.append(fr);document.documentElement.classList.add('ryo');try{history.pushState({t:1},'')}catch(e){}fr.focus()};
-  const shut=()=>{if(fr)fr.remove();fr=null;cb=null;document.documentElement.classList.remove('ryo')};
+  const tint=on=>{const m=document.querySelector('meta[name=theme-color]');if(m){m.dataset.o=m.dataset.o||m.content;m.content=on?'#1a0f08':m.dataset.o}document.documentElement.classList.toggle('ryo',on);document.querySelectorAll('.rye').forEach(e=>e.remove());if(on)document.body.insertAdjacentHTML('beforeend','<i class="rye"></i><i class="rye b"></i>');
+    // some phones read the color again only when the page moves
+    const y=scrollY;requestAnimationFrame(()=>{scrollTo(0,y+1);requestAnimationFrame(()=>scrollTo(0,y))})};
+  const open=async s0=>{if(fr)return;A_.start=s0==='note'?'note':'';CT.load();try{sv=await N.get('me/'+ME_()+'/raya')}catch(e){sv=null}if(fr)return;fr=document.createElement('iframe');fr.id='ryf';fr.title='حرب الرايات';fr.allow='autoplay; vibrate';fr.onload=vars;fr.src='raya/index.html?v='+ver;tint(true);document.body.append(fr);try{history.pushState({t:1},'')}catch(e){}fr.focus()};
+  const shut=()=>{const was=!!fr;if(fr)fr.remove();fr=null;cb=null;if(was)tint(false)};
   // ---- a kept match: its own line that nobody can change later. until the database allows it, it waits in the player's own corner
   const id=()=>Date.now().toString(36)+(Math.random()*1e6|0).toString(36),one=async(k,j)=>{try{await N.set('ray/'+ME_()+'/'+k,j)}catch(e){await N.set('me/'+ME_()+'/ray/'+k,j).catch(()=>{})}};
   const flush=async()=>{try{const v=await N.get('me/'+ME_()+'/ray');if(!v)return;for(const[k,j]of Object.entries(v)){await N.set('ray/'+ME_()+'/'+k,j);await N.set('me/'+ME_()+'/ray/'+k,null)}}catch(e){}};
