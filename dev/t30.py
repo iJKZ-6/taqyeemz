@@ -7,9 +7,8 @@ with sync_playwright() as p:
     def dev(u,w=390,h=780):
         g=b.new_context(viewport={'width':w,'height':h},reduced_motion='reduce').new_page();g.on('pageerror',lambda e:E.append(u+' '+str(e)));g.route('**/fonts.g*/**',lambda r:r.abort());g.goto(U+'?as='+u);g.wait_for_selector('#nav button',state='attached');g.wait_for_timeout(1500);g.evaluate("(()=>{const e=document.querySelector('#news .go');e&&e.click()})()");return g
     a=dev('u1');c=dev('u2');fr=lambda g:[f for f in g.frames if '/raya/' in f.url][0]
-    a.screenshot(path='shots/r_home.png');a.evaluate("A.nav('graya')");a.wait_for_timeout(600);a.screenshot(path='shots/r_page.png')
-    a.click('[data-a=rygo]');a.wait_for_selector('#ryf');a.wait_for_timeout(2500);f=fr(a);a.screenshot(path='shots/r_solo.png');print('solo menu',f.locator('.mn').count(),'back button',f.locator('.bk_').count());f.click('.bk_');a.wait_for_timeout(300);print('closed',a.locator('#ryf').count())
-    a.evaluate("S.ryv='u2';0");a.click('[data-a=ryrm]');a.wait_for_selector('.codeb');code=a.inner_text('.codeb b');c.evaluate(f"A.rgo('{code}')");c.wait_for_selector('.codeb');a.wait_for_timeout(500);a.screenshot(path='shots/r_room.png',full_page=True)
+    a.screenshot(path='shots/r_home.png');a.evaluate("A.nav('graya')");a.wait_for_selector('#ryf');a.wait_for_timeout(2500);f=fr(a);a.screenshot(path='shots/r_solo.png');print('solo menu',f.locator('.mn').count(),'back button',f.locator('.bk_').count());f.click('.bk_');a.wait_for_timeout(300);print('closed',a.locator('#ryf').count())
+    a.evaluate("S.ryv='u2';0");a.evaluate("A.ryrm('',document.createElement('button'))");a.wait_for_selector('.codeb');code=a.inner_text('.codeb b');c.evaluate(f"A.rgo('{code}')");c.wait_for_selector('.codeb');a.wait_for_timeout(500);a.screenshot(path='shots/r_room.png',full_page=True)
     a.click('.go[data-a=start]')
     for g in(a,c):g.wait_for_selector('#ryf');
     a.wait_for_timeout(2500);A_,C_=fr(a),fr(c);A_.click('[data-a=arm][data-v=c]');C_.click('[data-a=arm][data-v=e]');C_.evaluate("(k=>{O.dk.e={...GW.F.e.deck};O.ld.e=k;keep()})('"+(sys.argv[1] if len(sys.argv)>1 else 'e3')+"')");A_.click('[data-a=dgo]');a.wait_for_timeout(500);a.screenshot(path='shots/r_wait.png');C_.click('[data-a=dgo]')
@@ -25,7 +24,7 @@ with sync_playwright() as p:
         if st=='dlg':
             if m['k']=='med':f.click(f'.db [data-v="{m["i"]}"]')
             return st
-        if m['k']=='pass':f.click('[data-a=ps]');f.click('[data-a=ps1]')
+        if m['k']=='pass':f.evaluate('A.ps1()')
         elif m['k']=='lead':
             print('leader',f.evaluate("G.p[0].ld"),m);f.click('.br.me .ld')
             if m.get('r') is not None:f.click(f'.db [data-a=lwr][data-v="{m["r"]}"]')
@@ -52,5 +51,5 @@ with sync_playwright() as p:
     A_,C_=fs['a'][1],fs['c'][1];a.wait_for_timeout(700);a.screenshot(path='shots/r_end_a.png');c.screenshot(path='shots/r_end_c.png');print('steps',n,'ended',ends,A_.evaluate("[G.win,G.res]"),C_.evaluate("[G.win,G.res]"))
     a.wait_for_timeout(500);print('kept',a.evaluate("N.get('ray').then(v=>JSON.stringify(Object.entries(v||{}).map(([u,x])=>[u,Object.values(x).length,JSON.parse(Object.values(x)[0]).m.length])))"),'summary',c.evaluate("N.get('an/u2/ra')"))
     if len(ends)==2:
-        A_.click('[data-a=go]');a.wait_for_timeout(500);print('waiting',A_.inner_text('[data-a=go]'));C_.click('[data-a=go]');a.wait_for_timeout(900);print('again: pick',A_.locator('[data-a=dgo]').count(),C_.locator('[data-a=dgo]').count())
-    C_.click('[data-a=set]');C_.click('[data-a=quit]');C_.click('[data-a=quit]');a.wait_for_timeout(1500);print('friend left: frames',a.locator('#ryf').count(),c.locator('#ryf').count(),'host at',a.evaluate("S.scr"));a.evaluate("N.owner=true;A.nav('rep')");a.wait_for_timeout(1500);print(a.inner_text('.rpt')[-900:]);print(E)
+        A_.click('[data-a=go]');a.wait_for_timeout(500);print('waiting',A_.inner_text('[data-a=go]'));C_.click('.rmt [data-a=go]');a.wait_for_timeout(900);print('again: pick',A_.locator('[data-a=dgo]').count(),C_.locator('[data-a=dgo]').count())
+    C_.click('[data-a=set]');C_.evaluate('A.quit()');a.wait_for_timeout(1500);print('friend left: frames',a.locator('#ryf').count(),c.locator('#ryf').count(),'host at',a.evaluate("S.scr"));a.evaluate("N.owner=true;A.nav('rep')");a.wait_for_timeout(1500);print(a.inner_text('.rpt')[-900:]);print(E)
