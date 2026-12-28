@@ -308,6 +308,26 @@
           ".validate": "newData.isString() && newData.val().length < 12000"
         }
       }
+    },
+    "nb": {
+      ".read": "auth != null && root.child('config/owner').val() === auth.uid",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$id": {
+          ".write": "auth != null && root.child('users').child(auth.uid).exists() && !root.child('ban').child(auth.uid).exists() && auth.uid === $uid && !data.exists()",
+          ".validate": "newData.isString() && newData.val().length < 6000"
+        }
+      }
+    },
+    "nbs": {
+      ".read": "auth != null && root.child('config/owner').val() === auth.uid",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$id": {
+          ".write": "auth != null && root.child('config/owner').val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().length < 400"
+        }
+      }
     }
   }
 }
