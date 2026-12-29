@@ -100,14 +100,14 @@ const act=(G,s,m,S=()=>{})=>{if(G.turn!==s||!['play','med'].includes(G.ph))retur
     if(u==='mar'&&(m.r==null||!(m.r in P.hr)||P.hr[m.r]))return'اختر صفًا خاليًا';if(u==='twn'&&!twin(P).includes(w))return'اختر وحدة رابطة';
     P.lead=false;S({t:'lead',s});
     if(u==='hor'){P.hr[l.r]={i:'L'+s,k:'x_hor'};S({t:'horn',s,r:l.r})}else if(u==='wx'){const x=take(P.deck,w);shuf(P.deck);G.wx.push({...x,o:s});S({t:'wx',k:x.k,s})}else if(u==='clr'){G.wx.forEach(y=>G.p[y.o].gr.push({i:y.i,k:y.k}));G.wx=[];S({t:'clr',s})}
-    else if(u==='mar'){const x=take(P.deck,'x_mar');shuf(P.deck);P.hr[m.r]=x;S({t:'mush',s,r:m.r});rage(G,s,m.r,S)}else if(u==='twn'){const x=take(P.deck,w);shuf(P.deck);land(G,s,x,c(x).r[0],S)}else if(u==='brn')kill(G,best(G,[1-s],[l.r]),S);else if(u==='back'){const y=take(P.gr,w);y.o=1;P.hand.push(y);S({t:'draw',s,n:1})}else if(u==='stl'){const y=take(O.gr,w);y.o=1;P.hand.push(y);S({t:'draw',s,n:1})}
+    else if(u==='mar'){const x=take(P.deck,'x_mar');shuf(P.deck);P.hr[m.r]=x;S({t:'mush',s,r:m.r});rage(G,s,m.r,S)}else if(u==='twn'){const x=take(P.deck,w);shuf(P.deck);land(G,s,x,c(x).r[0],S)}else if(u==='brn')kill(G,best(G,[1-s],[l.r]),S);else if(u==='back'){const y=take(P.gr,w);y.o=1;P.hand.push(y);S({t:'draw',s,n:1,k:w,g:s})}else if(u==='stl'){const y=take(O.gr,w);y.o=1;P.hand.push(y);S({t:'draw',s,n:1,k:w,g:1-s})}
     else if(u==='swap'){m.d.forEach(i=>P.gr.push(P.hand.splice(P.hand.findIndex(x=>x.i===i),1)[0]));P.hand.push(take(P.deck,w));shuf(P.deck);S({t:'draw',s,n:1})}
     else if(u==='look'){const Z=shuf([...O.hand]).slice(0,3).map(x=>x.k);S({t:'look',s,ks:Z})}
     else if(u==='shf'){G.p.forEach(Q=>{Q.deck.push(...Q.gr);Q.gr=[];Q.deck.forEach(x=>delete x.o);shuf(Q.deck)});S({t:'shf',s})}
     else if(u==='agi'){[0,1].forEach(r=>[...P.row[r]].forEach(x=>{if(!c(x).r||c(x).r.length<2||c(x).h)return;const a=tot(G,s),q=1-r,A=P.row[r],B=P.row[q],j=A.indexOf(x);A.splice(j,1);B.push(x);if(tot(G,s)<=a){B.pop();A.splice(j,0,x)}}));S({t:'move',s})}
     turn(G,S);return''}
   const j=P.hand.findIndex(x=>x.i===m.i);if(j<0)return'?';const x=P.hand[j],d=c(x);
-  if((d.x==='hor'||d.x==='mar')&&(m.r==null||P.hr[m.r]))return'اختر صفًا لا بوق فيه';if(d.x==='dec'){const Z=canDec(G,s),z=Z.find(z=>z.y.i===m.t);if(!z)return'اختر وحدة من ساحتك';P.hand.splice(j,1);const R=P.row[z.r];R[R.indexOf(z.y)]=x;z.y.o=1;P.hand.push(z.y);S({t:'decoy',s,i:x.i,b:z.y.i});turn(G,S);return''}
+  if((d.x==='hor'||d.x==='mar')&&(m.r==null||P.hr[m.r]))return'اختر صفًا لا بوق فيه ولا فطر';if(d.x==='dec'){const Z=canDec(G,s),z=Z.find(z=>z.y.i===m.t);if(!z)return'اختر وحدة من ساحتك';P.hand.splice(j,1);const R=P.row[z.r];R[R.indexOf(z.y)]=x;z.y.o=1;P.hand.push(z.y);S({t:'decoy',s,i:x.i,b:z.y.i});turn(G,S);return''}
   P.hand.splice(j,1);
   if(d.r){if(land(G,s,x,m.r,S)){G.ph='med';S({t:'ask',s});return''}}
   else if(d.x==='hor'){P.hr[m.r]=x;S({t:'horn',s,r:m.r})}
