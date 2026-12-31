@@ -1,5 +1,5 @@
 
-:root{color-scheme:light;--bg:#ffcb2e;--ink:#1c1426;--paper:#fffaf0;--red:#e6372a;--p:#ffcb2e}
+:root{color-scheme:only light;--bg:#ffcb2e;--ink:#1c1426;--paper:#fffaf0;--red:#e6372a;--p:#ffcb2e}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);font:500 17px/1.5 Tajawal,Tahoma,sans-serif;overflow-x:clip;transition:background .25s}

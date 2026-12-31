@@ -269,6 +269,9 @@ body[data-les] .ct .pil{display:none}
 .anp h4{margin:0}.ang{padding:0 14px 2px}.anl .dt_ span{display:flex;gap:9px;justify-content:flex-end}
 .ank .cd .nm{display:none}
 .stp small u,.swt p u{text-decoration:none;color:#ffe2a0;font-weight:700}.stp small u{display:block}
+/* the end of a battle fits on short phones (galaxy), so nothing scrolls and the browser's own bar stays still */
+html,body{overscroll-behavior:none}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-height:780px) and (orientation:portrait){.en{gap:8px;padding-top:calc(10px + var(--sat,env(safe-area-inset-top)));padding-bottom:calc(10px + var(--sab,env(safe-area-inset-bottom)))}.en .ea{width:clamp(74px,calc(100dvh*.42 - 176px),150px)!important}.en h1{font-size:clamp(34px,6.500dvh,50px);line-height:1.2}.en p{font-size:16.500px;line-height:1.35}.en :is(td,th){padding:2px 4px}.en .b{font-size:21px}.en .go{font-size:21px;padding:3px 10px 6px}.en .wide{min-height:42px;font-size:18px}.en .two button{min-height:42px;padding-block:2px}.en .two{gap:7px}}
 </style></head><body><main id="app"></main><div id="to" role="status"></div><script>
 // حرب الرايات: the rules alone, no screen. rows: 0 مشاة, 1 رماة, 2 حصار
 const GW=(()=>{
@@ -553,9 +556,9 @@ void main(){vec2 q=(u-.5)*s*.92+.5;q.y=1.-q.y;q.y+=m;vec2 o=q;for(int i=0;i<6;i+
 float e=.02;vec2 g=vec2(h(o+vec2(e,0.))-h(o-vec2(e,0.)),h(o+vec2(0.,e))-h(o-vec2(0.,e)));vec3 n=normalize(vec3(-g*1.7,1.));vec3 l=normalize(vec3(t*9.+vec2(-.25,-.55),1.));
 float k=dot(n,l),r=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),26.);vec3 c=texture2D(a,o).rgb;c*=.42+.72*k;c+=r*.13*c+pow(r,3.)*.05;gl_FragColor=vec4(c,1.);}`;
 const mv=(x,y)=>{px=(x/innerWidth-.5)*2;py=(y/innerHeight-.5)*2;last=performance.now()};addEventListener('pointermove',e=>mv(e.clientX,e.clientY),{passive:true});addEventListener('touchmove',e=>mv(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
-if(!/iP(hone|ad|od)/.test(navigator.userAgent))addEventListener('deviceorientation',e=>{if(e.gamma==null)return;px=Math.max(-1,Math.min(1,e.gamma/28));py=Math.max(-1,Math.min(1,(e.beta-45)/28));last=performance.now()});
+// no tilt sensor: a phone held upright reports it jumping from end to end, and the cards shook with it. every phone now has the same calm sway
 const im=u=>new Promise((r,j)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=j;i.src=u});
-let raf=0;const loop=now=>{raf=0;const idle=now-last>1600,gx=idle?Math.sin(now/1500)*.75:px,gy=idle?Math.cos(now/1900)*.5:py;tx+=(gx-tx)*.07;ty+=(gy-ty)*.07;for(const o of L){if(!o.el.isConnected){kill(o);continue}o.draw();if(o.tilt)o.el.style.transform=`perspective(620px) rotateY(${(tx*11).toFixed(2)}deg) rotateX(${(-ty*9).toFixed(2)}deg)`}if(L.size)raf=requestAnimationFrame(loop)};
+let raf=0;const loop=now=>{raf=0;const idle=now-last>1600,gx=idle?Math.sin(now/1500)*.75:px,gy=idle?Math.cos(now/1900)*.5:py;const kk=1-Math.pow(.93,Math.min(50,now-(loop.t||now-16))/16.7);loop.t=now;tx+=(gx-tx)*kk;ty+=(gy-ty)*kk;for(const o of L){if(!o.el.isConnected){kill(o);continue}o.draw();if(o.tilt)o.el.style.transform=`perspective(620px) rotateY(${(tx*11).toFixed(2)}deg) rotateX(${(-ty*9).toFixed(2)}deg)`}if(L.size)raf=requestAnimationFrame(loop)};
 const kill=o=>{L.delete(o);const x=o.gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()};
 const add=async el=>{const k=el.dataset.d3,img=el.querySelector('img.art');if(!img||!URLS[k]||!DURL[k])return;while(L.size>=3)kill([...L][0]);const cv=document.createElement('canvas'),b=img.getBoundingClientRect(),w=img.offsetWidth||b.width,h=img.offsetHeight||b.height,z=Math.min(2.5,devicePixelRatio||1);if(!w||!h)return;cv.width=w*z;cv.height=h*z;cv.className='art d3c';const gl=cv.getContext('webgl',{alpha:false,antialias:false});if(!gl)return;
  let A,B;try{[A,B]=await Promise.all([im(URLS[k]),im(DURL[k])])}catch(e){return}if(!el.isConnected)return;
