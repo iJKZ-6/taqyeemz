@@ -22,6 +22,8 @@ const N=(()=>{
   const fb=()=>{const a=firebase.initializeApp(FB),A=a.auth(),B=a.database(),o={};
     o.auth=f=>A.onAuthStateChanged(f);
     o.login=()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return A.signInWithPopup(p)};
+    // the google window only opens if the tap itself opens it, so everything it needs is fetched before the button wakes up
+    o.warm=()=>{const d=A._delegate;return Promise.resolve(d&&d._popupRedirectResolver&&d._popupRedirectResolver._initialize(d))};
     o.logout=()=>A.signOut();
     o.get=p=>B.ref(p).get().then(s=>s.val());o.set=(p,v)=>B.ref(p).set(v);o.upd=(p,v)=>B.ref(p).update(v);
     o.bye=(p,v)=>B.ref(p).onDisconnect().set(v);o.nobye=p=>B.ref(p).onDisconnect().cancel();
@@ -42,9 +44,10 @@ const N=(()=>{
     if(!(await n.get('members/'+n.uid)))return set('invite');
     const u=await n.get('users/'+n.uid);if(!u)return set('name');
     n.me=u;set('ok')}catch(e){set('fail',String(e.message||e))}};
+  n.warm=false;const warm=()=>{if(n.warm)return;const ok=()=>{if(n.warm)return;n.warm=true;if(n.state==='out')n.onstate&&n.onstate()};if(!D.warm)return ok();setTimeout(ok,7000);D.warm().then(ok,ok)};
   n.start=()=>{if(typeof FB==='undefined'||(!FB&&!(typeof DEV!=='undefined'&&DEV)))return set('nocfg');D=FB?fb():dev();
-    D.auth(u=>{if(!u){n.uid=null;n.me=null;return set('out')}n.uid=u.uid;set('load');next()})};
-  n.login=async()=>{try{await D.login()}catch(e){const c=e.code||'';set('out',/popup-closed|cancelled/.test(c)?'':/popup-blocked/.test(c)?'المتصفح منع نافذة قوقل. اسمح بالنوافذ المنبثقة وجرب مرة ثانية.':/unauthorized-domain/.test(c)?'رابط الموقع مو مضاف في إعدادات Firebase (Authorized domains).':/network/.test(c)?'فيه مشكلة بالاتصال. جرب مرة ثانية.':'ما ضبط الدخول. إذا فاتح الرابط من داخل تطبيق مثل واتساب، افتحه في سفاري أو كروم.')}};
+    D.auth(u=>{if(!u){n.uid=null;n.me=null;set('out');return warm()}n.uid=u.uid;set('load');next()})};
+  n.login=async()=>{try{await D.login()}catch(e){const c=e.code||'';set('out',/popup-closed|cancelled/.test(c)?'':/popup-blocked/.test(c)?(n.blk=(n.blk||0)+1)<2?'نافذة قوقل ما فتحت. اضغط الزر مرة ثانية.':'المتصفح يمنع نافذة قوقل. في الآيفون والآيباد: الإعدادات، ثم التطبيقات، ثم سفاري، واطفِ «حظر النوافذ المنبثقة». أو جرب من كروم.':/unauthorized-domain/.test(c)?'رابط الموقع مو مضاف في إعدادات Firebase (Authorized domains).':/network/.test(c)?'فيه مشكلة بالاتصال. جرب مرة ثانية.':'ما ضبط الدخول. إذا فاتح الرابط من داخل تطبيق مثل واتساب، افتحه في سفاري أو كروم.'+(c?` (${c.replace('auth/','')})`:''))}};
   n.logout=()=>D.logout();
   n.claim=async code=>{code=code.trim();try{await n.set('config/owner',n.uid)}catch(e){}if((await n.get('config/owner'))!==n.uid)return next();await n.set('config/invite',code);await n.set('members/'+n.uid,code).catch(()=>{});await next()};
   n.join=async code=>{try{await n.set('members/'+n.uid,code.trim())}catch(e){return'كود الدعوة غلط. تأكد منه من صاحب الموقع.'}await next();return''};
